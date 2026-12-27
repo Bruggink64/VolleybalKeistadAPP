@@ -98,6 +98,8 @@ self.addEventListener('fetch',e=>{
  const req=e.request;if(req.method!=='GET')return;
  const u=new URL(req.url);
  if(u.origin===self.location.origin){
+  // een andere pagina dan de app zelf (tools/sleutels.html): rechtstreeks van het netwerk, anders opent de app in plaats van die pagina
+  if(req.mode==='navigate'&&/\/tools\/[^/]+\.html$/.test(u.pathname))return;
   if(/\.(png|jpe?g|webp|svg|ico|woff2?)$/i.test(u.pathname)){e.respondWith(eerstCacheDanNetwerk(req));return;}
   // versie.json?bewaard = de versie van de bestanden die nu in de opslag staan (= de code die draait);
   // gewoon versie.json = de nieuwste online. Die laatste niet bewaren: alleen ververs() vervangt de bewaarde.
