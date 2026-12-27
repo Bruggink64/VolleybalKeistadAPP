@@ -9,7 +9,7 @@
 import webpush from 'web-push';
 import { stuurNaar, teamsVan, wedAanDeBeurt, wedSleutel, datum, uurNu, VANAF } from './push-hulp.mjs';
 import { KEY, FS, EMAIL, APP, APPSLEUTEL, FEED, thuis as isThuis } from './club.mjs';
-const PUBLIEK = String(process.env.PUSH_VAPID_PUBLIC || '').replace(/^\s*PUSH_[A-Z_]+\s*[:=]\s*/, '').replace(/\s+/g, '');
+const PUBLIEK = APPSLEUTEL;
 // sleutels opschonen: spaties, enters en een per ongeluk meegeplakte naam ("PUSH_VAPID_PRIVATE: ...") eraf
 const schoon = v => String(v || '').replace(/^\s*PUSH_[A-Z_]+\s*[:=]\s*/, '').replace(/\s+/g, '');
 const PRIV = schoon(process.env.PUSH_VAPID_PRIVATE), WW = process.env.PUSH_WACHTWOORD, PROEF = process.env.PROEF === '1';
