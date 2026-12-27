@@ -24,7 +24,7 @@ De app gebruikt een eigen, gratis Firebase-project (`keistad-volleybalapp`, Spar
 
 Mail vanuit de app en de AI-hulp. Goedgekeurde ideeën worden met de hand opgepakt.
 
-Klaar maar nog uit: meldingen op de telefoon, Wie van ons?, het Net-duik-duel, de teamranglijst van Net-duik en de punten van de Club-Toto. Zo zet je ze aan: [MELDINGEN.md](MELDINGEN.md).
+Meldingen, Wie van ons?, het Net-duik-duel, de teamranglijst en de Toto-punten draaien als taken op GitHub: [MELDINGEN.md](MELDINGEN.md).
 
 ## Controle
 
