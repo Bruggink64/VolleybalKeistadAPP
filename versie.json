@@ -1,10 +1,7 @@
 {
-  "versie": "1.2.0",
+  "versie": "1.2.1",
   "datum": "2026-12",
   "nieuw": [
-    "Meldingen op je telefoon: de avond voor een wedstrijd, berichten van je trainer, je opkomst en het clubnieuws. Zet ze aan bij Meer.",
-    "Wie van ons? Elke dag een leuke vraag over je team, de volgende dag om 16:00 zie je wie het werd.",
-    "Net-duik-duel: daag een teamgenoot uit, wie het eerst drie potjes wint.",
-    "De Club-Toto telt nu punten en Net-duik heeft een ranglijst per team."
+    "Meldingen komen nu op tijd binnen: een bericht van je trainer of een antwoord op je idee is er meestal binnen een minuut."
   ]
 }

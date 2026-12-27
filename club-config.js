@@ -22,7 +22,7 @@ const C=window.CLUB={
  fb:{apiKey:'AIzaSyCp4aMTCnzXrM4hyyRj98Fsb_M3O5d97V0',projectId:'keistad-volleybalapp',appId:'1:185419155428:web:a18e84c762d132b43b29f1',recaptcha:''},
  vrij:true,                            // trainingen en Net-duik ook zonder inloggen. Op false: trainingen alleen voor trainers
  vapid:'BBGLQMHhmi4MBOv6nxWPzBIT7Rx_7kTRcAvuSSVCkc_PR4sdNATzSQt7wRJZkka7AauDVR5oW3lEKFMIABpSCxQ',                            // openbare sleutel voor pushmeldingen
- mail:'',wekker:'',web3forms:'',       // eigen diensten voor mail en directe meldingen
+ mail:'',wekker:'https://keistad-wekker.yannick-bruggink.workers.dev/nu',web3forms:'',       // eigen diensten voor mail en directe meldingen
  meedenk:'',                           // adres van de AI-meedenker (tools/meedenker); leeg = de knop Idee? opent het gewone formulier
  taken:true,                           // op true zodra de meldingen-taken draaien en tools/firestore.rules is gepubliceerd: Wie van ons? en Net-duik-duel
  repo:'Bruggink64/VolleybalKeistadAPP',

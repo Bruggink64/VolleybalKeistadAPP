@@ -15,8 +15,10 @@ nodig.filter(f=>!/^\/\//.test(f)&&!fs.existsSync(path.join(R,f))).forEach(f=>mis
 // 2 (de verboden woorden staan hier in stukjes, anders vindt de controle zichzelf)
 const ver=new RegExp(['wouden'+'berg','CKL8'+'Z3K','de '+'camp\\b','AIza'+'[\\w-]{20}','workers\\.'+'dev','hearth'+'bot',"web3forms\\.com.{0,400}access_key:'[0-9a-f]{8}"].join('|'),'i'),mail=/[\w.+-]+@(gmail|msn|hotmail|outlook|live|ziggo|kpn)[\w.-]*\.\w+/i;
 const CONF=fs.readFileSync(path.join(R,'club-config.js'),'utf8'),EIGEN=(/apiKey:'([^']*)'/.exec(CONF)||['',''])[1],PROJ=(/projectId:'([^']*)'/.exec(CONF)||['',''])[1];
+// de eigen wekker (tools/planner) mag alleen in club-config.js staan en alleen onder deze naam
+const WEK=(/wekker:'(https:\/\/keistad-wekker\.[\w-]+\.workers\.dev\/nu)'/.exec(CONF)||['',''])[1];
 if(PROJ&&PROJ!=='keistad-volleybalapp')mis('club-config.js wijst naar een ander Firebase-project: '+PROJ);
-for(const f of files.filter(f=>!/\.(png|webp|jpg)$/.test(f))){let t=fs.readFileSync(path.join(R,f),'utf8');if((f==='club-config.js'||f===WERKER)&&EIGEN)t=t.replace(EIGEN,'');t=t.split('\n');t.forEach((r,i)=>{const m=ver.exec(r)||mail.exec(r);if(m)mis(f+':'+(i+1)+' bevat "'+m[0]+'"');});}
+for(const f of files.filter(f=>!/\.(png|webp|jpg)$/.test(f))){let t=fs.readFileSync(path.join(R,f),'utf8');if((f==='club-config.js'||f===WERKER)&&EIGEN)t=t.replace(EIGEN,'');if(f==='club-config.js'&&WEK)t=t.replace(WEK,'');t=t.split('\n');t.forEach((r,i)=>{const m=ver.exec(r)||mail.exec(r);if(m)mis(f+':'+(i+1)+' bevat "'+m[0]+'"');});}
 goed('bestanden doorzocht: '+files.length);
 // 3
 const TYPE={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',png:'image/png',json:'application/json',webmanifest:'application/manifest+json'};
@@ -34,7 +36,7 @@ const UITS=rss(item('AVV Keistad DS 1 - Testclub DS 3, Uitslag: 3-1','Setstanden
   p.on('response',r=>{if(r.url().startsWith(url)&&r.status()>=400)mis(naam+': bestand ontbreekt '+r.url().slice(url.length));});
   p.on('pageerror',e=>err.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load|net::/.test(m.text()))err.push(m.text());});
   await p.route(u=>!u.href.startsWith(url),r=>{const u=r.request().url();verkeer.add(new URL(u).hostname);
-   if(/firestore|identitytoolkit|securetoken|firebaseapp|firebaseinstall|firebaseappcheck|workers|web3forms/.test(u)&&!(EIGEN&&(u.includes('key='+EIGEN)||u.includes('/'+PROJ+'.firebaseapp.com')||u.includes('/projects/'+PROJ+'/'))))vreemd.add(u.slice(0,120));
+   if(/firestore|identitytoolkit|securetoken|firebaseapp|firebaseinstall|firebaseappcheck|workers|web3forms/.test(u)&&u!==WEK&&!(EIGEN&&(u.includes('key='+EIGEN)||u.includes('/'+PROJ+'.firebaseapp.com')||u.includes('/projects/'+PROJ+'/'))))vreemd.add(u.slice(0,120));
    if(/programma\.rss/.test(u))return r.fulfill({body:PROG,contentType:'text/xml',headers:{'access-control-allow-origin':'*'}});
    if(/resultaten\.rss/.test(u))return r.fulfill({body:UITS,contentType:'text/xml',headers:{'access-control-allow-origin':'*'}});
    if(/api\.nevobo\.nl/.test(u))return r.fulfill({json:{'hydra:member':[]},headers:{'access-control-allow-origin':'*'}});return r.abort();});
