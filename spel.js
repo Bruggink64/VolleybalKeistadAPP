@@ -431,7 +431,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&bezig&&spe
 // waar speel ik (knop op Home en "Alles in de app")? Trainer van een gedeeld team, of speler/ouder met akkoord; anders null.
 // Heb je meer teams, dan het team dat je bij Mijn het laatst koos.
 function plek(){
- const los=!CLUB.online||CLUB.vrij?{proef:true}:null; // proefversie: ook zonder team mag je spelen, de beste score blijft dan op dit apparaat
+ const los=!CLUB.online||CLUB.vrij?{los:true}:null; // ook zonder team mag je spelen, de beste score blijft dan op dit apparaat
  if(!CLUB.online)return los;
  try{
   if(!window.vvwAcc||!vvwAcc.aan())return los;
@@ -441,15 +441,15 @@ function plek(){
   return a?{team:a.team,rol:'sp',ouder:a.rol==='ouder'}:los;
  }catch(e){return los;}
 }
-// proefversie: het spel in een eigen venster, zonder team en ranglijst
-function proefSpel(){
- css();let d=document.getElementById('sp-proef');if(d)d.remove();
- d=document.createElement('dialog');d.id='sp-proef';d.className='noprint';d.setAttribute('aria-label','Net-duik');
+// zonder account of team: het spel in een eigen venster, zonder team en ranglijst
+function losSpel(){
+ css();let d=document.getElementById('sp-los');if(d)d.remove();
+ d=document.createElement('dialog');d.id='sp-los';d.className='noprint';d.setAttribute('aria-label','Net-duik');
  d.innerHTML='<button type="button" class="sp-dicht">Sluiten</button>'+paneel('Keistad',{});
  document.body.appendChild(d);d.addEventListener('close',()=>{stop();d.remove();});
  d.querySelector('.sp-dicht').onclick=()=>d.close();d.showModal();
 }
-function naarSpel(){const p=plek();if(p&&p.proef)return proefSpel();if(!p||!window.vvwMijnNaar)return;vvwMijnNaar('spel',p.rol,p.team,p.ouder);
+function naarSpel(){const p=plek();if(p&&p.los)return losSpel();if(!p||!window.vvwMijnNaar)return;vvwMijnNaar('spel',p.rol,p.team,p.ouder);
  // het veld staat onder de teamkop en de uitleg: meteen in beeld (setView kan met een overgang werken, dus even wachten)
  let n=0;const kijk=()=>{const w=document.querySelector('#v_mijn .sp-wrap');if(w&&w.offsetParent)w.scrollIntoView({block:'center'});else if(n++<20)setTimeout(kijk,50);};setTimeout(kijk,50);}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-netduik]'))naarSpel();});

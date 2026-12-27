@@ -10,7 +10,7 @@
 // Wie wat mag, regelen de beveiligingsregels in Firebase (zie tools/firestore.rules):
 // iedereen mag alleen een nieuwe suggestie toevoegen, alleen de beheerder mag de lijst lezen en wijzigen.
 //
-// Zolang CLUB.fb (club-config.js) leeg is, legt de knop uit dat dit in de proefversie nog niet werkt.
+// Zolang CLUB.fb (club-config.js) leeg is, legt de knop uit dat dit nog niet werkt.
 (function(){
 const FB=CLUB.fb;
 const ON=CLUB.online;
@@ -606,10 +606,10 @@ function kader(i){const p=PR[i.id],a=AP[i.id];
  if(p&&p.merged)return '<div class="sgx"><b>Aanpassing (live)</b><p>'+esc(p.tekst||'Zie PR #'+p.number)+'</p><small>'+esc(when(p.datum))+' · <a href="'+esc(p.url)+'" target="_blank" rel="noopener">PR #'+p.number+'</a></small></div>';
  if(a)return '<div class="sgx"><b>Aanpassing (live)</b><p>'+esc(a.tekst)+'</p><small>'+esc([a.datum,a.pr?'PR #'+a.pr:''].filter(Boolean).join(' · '))+'</small></div>';
  if(!BEZIG.includes(i.status))return '';
- if(!p||!p.open)return '<div class="sgx"><b>Goedgekeurd</b><p>In deze proefversie gaat uitwerken niet vanzelf. Yannick geeft het idee door; is er een voorstel, dan staat het hier.</p></div>';
+ if(!p||!p.open)return '<div class="sgx"><b>Goedgekeurd</b><p>Yannick geeft het idee door om uit te werken. Is er een voorstel, dan staat het hier.</p></div>';
  let h='<div class="sgx"><b>Voorstel</b><p>'+esc(p.tekst||'Zie de beschrijving van PR #'+p.number)+'</p>'
   +'<p><button type="button" class="sgo" data-a="prev">Bekijk voorstel</button> <small>(proefversie in de app, nog niet live)</small></p>';
- if(i.status==='live')h+='<p><small>Je hebt op Live zetten gedrukt. In deze proefversie zet Yannick het met de hand live.</small></p>';
+ if(i.status==='live')h+='<p><small>Je hebt op Live zetten gedrukt. Yannick zet het met de hand live.</small></p>';
  else if(i.status==='aanpassen')h+='<p><small>Jouw aanpassing: '+esc(i.opmerking)+'</small></p>';
  return h+'</div>';}
 // teams van een trainer: chips met een kruisje, en een keuzelijst om er een team bij te zetten
@@ -1087,8 +1087,8 @@ async function preview(it){
 function sure(b){return new Promise(res=>{if(b.dataset.sure){res(true);return;}b.dataset.sure='1';b.textContent='Zeker weten?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Verwijderen';}res(false);},3000);});}
 
 // ---------- knoppen in de app ----------
-// proefversie zonder database: vertellen wat er nog niet werkt in plaats van een knop die niets doet
-function proefUit(wat){const d=show('<div class="sgb"><h2>'+esc(wat)+' <button type="button" data-x>Sluiten</button></h2><p>Dit is een proefversie. '+esc(wat)+' werkt zodra de app van Keistad een eigen database heeft.</p><p class="sgsub">Programma, uitslagen, standen, oefeningen en trainingen werken wel. Wat je bewaart, blijft op dit apparaat.</p></div>');d.querySelector('[data-x]').onclick=close;}
+// zonder database: vertellen wat er nog niet werkt in plaats van een knop die niets doet
+function proefUit(wat){const d=show('<div class="sgb"><h2>'+esc(wat)+' <button type="button" data-x>Sluiten</button></h2><p>'+esc(wat)+' werkt zodra de app van Keistad een eigen database heeft.</p><p class="sgsub">Programma, uitslagen, standen, oefeningen en trainingen werken wel. Wat je bewaart, blijft op dit apparaat.</p></div>');d.querySelector('[data-x]').onclick=close;}
 window.vvwProefUit=proefUit;
 const open=t=>ON?form(t):proefUit('Ideeën sturen');
 window.vvwSuggestie=open; // ideeknop.js

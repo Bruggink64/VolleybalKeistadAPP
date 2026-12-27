@@ -19,7 +19,7 @@ function maak(K){
  const inf=(g,t,x,y,n,maxW,kl,al,vet)=>{do{g.font=(vet?'700 ':'600 ')+n+'px "Open Sans",system-ui,sans-serif';n--;}while(n>20&&g.measureText(t).width>maxW);tekst(g,t,x,y,kl,al);};
  const onder=()=>K.H-(K.STORY?270:0);
  const regel2=d=>(d.team?d.team+' ':'')+d.ww+' '+d.zij;
- function voet(g,d,kl){inf(g,'Proefversie, geen officiële poster van AVV Keistad',M,onder()-40,24,720,kl);const l=d.logo;if(l&&l.naturalWidth){const h=96,b=h*l.naturalWidth/l.naturalHeight;g.drawImage(l,W-M-b,onder()-30-h,b,h);}}
+ function voet(g,d,kl){inf(g,CLUB.site,M,onder()-40,24,720,kl);const l=d.logo;if(l&&l.naturalWidth){const h=96,b=h*l.naturalWidth/l.naturalHeight;g.drawImage(l,W-M-b,onder()-30-h,b,h);}}
  // drie tekstblokken; elk wordt van onderen af opgebouwd. hoog() geeft de hoogte, zodat het beeld precies past
  const mvpH=d=>d.mvp?64:0;
  const blok={

@@ -113,7 +113,7 @@ const knop=(a,t,geel)=>'<button type="button" class="nl-mk'+(geel?' geel':'')+'"
 const HULP=[
  ['Waar maak ik een training?','Tik onderin op Trainen. Kies bovenin Mini’s of Jeugd & Sen en tik op Nieuwe training. Bewaarde trainingen staan bij Mijn.'],
  ['Waar staan de rotaties en de aanval?','Bij Trainen onder Tactiek: 5-1 rotaties, Verdediging, Aanval en Goed/fout (twee animaties naast elkaar).'],
- ['Ik zie geen trainingen','In deze proefversie staan ze altijd bij Trainen en Mijn, ook zonder inloggen.'],
+ ['Ik zie geen trainingen','Ze staan bij Trainen en Mijn, ook zonder inloggen. Zie je ze niet, sluit de app dan en open hem opnieuw.'],
  ['Werkt de app zonder internet?','Ja, nadat je hem één keer hebt geopend. Zet hem op je beginscherm, dan opent hij als een gewone app.'],
  ['Iets werkt niet of je hebt een idee?','Stuur het in via Suggestie insturen hierboven. We kijken er altijd naar.']];
 function teken(){
@@ -138,8 +138,8 @@ function teken(){
   +'<details class="nl-mr nl-hulp"><summary><span class="nl-mt"><b>Hulp</b><small>Antwoord op de meest gestelde vragen.</small></span></summary>'
   +HULP.map(([q,a])=>'<p><b>'+esc(q)+'</b><br>'+esc(a)+'</p>').join('')+'</details>'
   +rij('Privacyverklaring','Welke gegevens de app bewaart en wie ze ziet.',knop('privacy','Lees'))
-  +rij('Keistad, proefversie','Versie '+(Vs&&Vs.versie?Vs.versie:'onbekend'),knop('nieuw','Wat is nieuw'))
-  +rij('Beheer','Voor de beheerders van deze proefversie.',knop('beheer','Open'))
+  +rij('App van AVV Keistad','Versie '+(Vs&&Vs.versie?Vs.versie:'onbekend'),knop('nieuw','Wat is nieuw'))
+  +rij('Beheer','Voor de beheerders van de app.',knop('beheer','Open'))
   +rij(inl?'Account':'Inloggen',inl?'Ingelogd'+(acc.voornaam&&acc.voornaam()?' als '+acc.voornaam():'')+'. Hier log je ook uit.':'Log in of maak een account. Nodig voor je team en om trainingen te bewaren op al je apparaten.',knop('acc',inl?'Account':'Inloggen',!inl))
   +'</section></div>';
  v.innerHTML=h;
@@ -193,14 +193,14 @@ const PRIV=[
   +'<li><b>Gebruik van de app:</b> we tellen per week hoe vaak elk scherm wordt geopend. Dat zijn alleen aantallen, zonder je naam, account, team of toestel.</li></ul>'
   +'<p>Zonder account blijven je trainingen, favoriete teams en keuzes op je eigen apparaat. Voor een idee, een live stand, een foutmelding en de tellingen maakt de app op de achtergrond een anonieme code aan, tegen misbruik. Daar staat niets over jou in.</p>'],
  ['Waar staan ze?',
-  '<p>In een eigen Google Firebase-project van deze proefversie. De gegevens van de app staan in een datacentrum in Nederland (europe-west4). Google beheert de inloggegevens (e-mailadres en versleuteld wachtwoord) en kan die ook buiten Europa verwerken. De verbinding is altijd versleuteld.</p>'],
+  '<p>In een Google Firebase-project alleen voor deze app. De gegevens van de app staan in een datacentrum in Nederland (europe-west4). Google beheert de inloggegevens (e-mailadres en versleuteld wachtwoord) en kan die ook buiten Europa verwerken. De verbinding is altijd versleuteld.</p>'],
  ['Wie ziet wat?',
   '<ul><li><b>Trainers</b> zien de spelers, aanwezigheid en spelervolgkaarten van hun eigen team.</li>'
   +'<li><b>Spelers en ouders</b> zien hun eigen gegevens en wat de trainer met het team deelt.</li>'
   +'<li><b>Teamgenoten</b> zien de voornamen van spelers die komen. Een afmelding en de reden zien alleen jij en je trainers. Een compliment zien alleen de gever en de ontvanger.</li>'
   +'<li><b>Stemmen en thuis-challenge</b> ziet je team. Je voorspellingen in de Club-Toto zie je alleen zelf.</li>'
   +'<li><b>Net-duik:</b> speel je met een account mee voor je team, dan ziet iedereen met een bevestigd account je voornaam, team, rol en beste score.</li>'
-  +'<li><b>De twee beheerders</b> van deze proefversie zien accounts, teams, ingestuurde ideeën en foutmeldingen, om rollen te geven en de app te verbeteren. Wat zij in Beheer wijzigen, staat met naam en tijd in een logboek dat alleen beheerders zien.</li>'
+  +'<li><b>De twee beheerders</b> van de app zien accounts, teams, ingestuurde ideeën en foutmeldingen, om rollen te geven en de app te verbeteren. Wat zij in Beheer wijzigen, staat met naam en tijd in een logboek dat alleen beheerders zien.</li>'
   +'<li>Een goedgekeurd idee is openbaar te lezen zolang eraan gewerkt wordt, zonder je naam.</li>'
   +'<li>Verder niemand. We verkopen niets en er staat geen reclame in de app.</li></ul>'],
  ['Andere diensten',
@@ -218,7 +218,7 @@ const PRIV=[
 function privTeken(){
  const v=$('v_privacy');if(!v||v.dataset.ok)return;v.dataset.ok='1';
  v.innerHTML='<div class="nl-meer nl-priv"><button type="button" class="nl-mterug" data-a="terug">&larr; Meer</button>'
-  +'<section class="nl-mkaart"><h2>Privacyverklaring</h2><p class="nl-plead">Dit is een proefversie en niet de officiële app van AVV Keistad.</p>'
+  +'<section class="nl-mkaart"><h2>Privacyverklaring</h2><p class="nl-plead">Zo gaat de app van AVV Keistad met je gegevens om.</p>'
   +PRIV.map(([k,t])=>'<h3>'+k+'</h3>'+t).join('')
   +(CLUB.online?'<div class="nl-pknop">'+knop('idee2','Vraag of verzoek insturen',true)+'</div>':'')
   +'<p class="nl-pdat">Bijgewerkt op 27 december 2026.</p></section></div>';

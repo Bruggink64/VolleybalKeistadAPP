@@ -1,5 +1,5 @@
 // Beveiligingsregels voor de suggesties (Firebase console > Firestore Database > Regels).
-// PROEFVERSIE Keistad: vervang BEHEERDER_1 en BEHEERDER_2 door de e-mailadressen van de twee beheerders (kleine letters), overal in dit
+// Keistad: vervang BEHEERDER_1 en BEHEERDER_2 door de e-mailadressen van de twee beheerders (kleine letters), overal in dit
 // bestand en ALLEEN in de Firebase-console. Zet de adressen nooit in deze repo. Beide beheerders hebben precies dezelfde rechten.
 // Vervang PUSH_UID pas als er een eigen meldingen-taak is; tot die tijd past hij op niemand.
 rules_version = '2';

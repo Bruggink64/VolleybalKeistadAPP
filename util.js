@@ -14,7 +14,7 @@ window.VVW=Object.assign(window.VVW||{},{
  // alleen speler (december 2026): wel een team als speler (Mijn team, vvw.spelerteam), geen trainer of beheerder en
  // niets eigens als trainer op dit apparaat (trainingen, oefeningen, eigen team). Dan geen Trainingen en Oefeningen onder Mijn.
  // (1.30.0) ook ingelogde spelers en ouders die Mijn team nog niet geopend hebben: hun aanmeldingen staan in vvw.mijnaanm (spelers.js)
- speler:()=>{if(!CLUB.online||CLUB.vrij)return false; // proefversie: iedereen ziet ook de trainingen
+ speler:()=>{if(!CLUB.online||CLUB.vrij)return false; // CLUB.vrij (club-config.js): iedereen ziet ook de trainingen
   try{const L=localStorage;
   const n=k=>{try{const a=JSON.parse(L.getItem(k)||'[]');return Array.isArray(a)?a.length:0;}catch(e){return 0;}};
   // (1.30.1, keuze de beheerder) ook wie niet is ingelogd: geen rol = geen trainingen, behalve als er al eigen trainingen,

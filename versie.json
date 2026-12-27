@@ -1,11 +1,9 @@
 {
-  "versie": "0.2.0",
+  "versie": "1.0.0",
   "datum": "2026-12",
   "nieuw": [
-    "Inloggen kan nu, met Google of met je e-mailadres en een wachtwoord.",
-    "Beheer voor de twee beheerders: mensen, teams, uitnodigingen en ideeën.",
-    "Ideeën insturen, delen met je team en de ranglijst van je team bij Net-duik werken met een eigen database voor Keistad.",
-    "Nieuwe privacyverklaring: welke gegevens we bewaren, waar en wie ze ziet (Meer, onderaan).",
-    "Meldingen op je telefoon en mail vanuit de app werken nog niet."
+    "De app van Keistad is geen proefversie meer: de balk bovenin en het woord PROEF op het pictogram zijn weg.",
+    "Staat de app al op je beginscherm? Het nieuwe pictogram komt vanzelf, of verwijder de app en zet hem er opnieuw op.",
+    "Posters en het clubscherm tonen nu avvkeistad.nl."
   ]
 }

@@ -1,5 +1,5 @@
 // club-config.js – alles wat bij de club hoort op één plek. Laadt als allereerste script (index.html), vóór alle andere.
-// Dit is een PROEFVERSIE voor AVV Keistad (Amersfoort). De app heeft een eigen Firebase-project (fb). Maak je fb leeg, dan staan inloggen,
+// De app van AVV Keistad (Amersfoort) heeft een eigen Firebase-project (fb). Maak je fb leeg, dan staan inloggen,
 // Beheer, ideeën sturen en ranglijsten online uit. Meldingen, app-mail en AI-hulp zijn niet ingesteld (vapid, mail, recaptcha leeg). Programma, uitslagen en standen komen rechtstreeks van de Nevobo.
 // Zet hier nooit een e-mailadres of een geheime sleutel neer: iedereen kan dit bestand lezen.
 (function(){
@@ -7,7 +7,6 @@
 const C=window.CLUB={
  code:'CKL7S2R',                       // verenigingscode bij de Nevobo
  naam:'AVV Keistad',kort:'Keistad',voluit:'Volleybalvereniging Keistad',site:'avvkeistad.nl',
- proef:'Proefversie, niet de officiële app van AVV Keistad',
  // thuishallen: id bij de Nevobo, korte naam, en hoe de naam in het programma eruitziet. De eerste is het vertrekpunt bij uitwedstrijden.
  hallen:[
   {id:'/accommodatie/sporthallen/sportcomplex-amerena',naam:'Amerena',herken:/amerena/i},
@@ -21,7 +20,7 @@ const C=window.CLUB={
  bannerFoto:'Foto Heren 1: Melanie Barbie Fotografie. Andere foto\'s: avvkeistad.nl',
  // eigen Firebase-project (Projectinstellingen > Jouw apps). apiKey en projectId zijn openbaar; de regels in tools/firestore.rules beveiligen.
  fb:{apiKey:'AIzaSyCp4aMTCnzXrM4hyyRj98Fsb_M3O5d97V0',projectId:'keistad-volleybalapp',appId:'1:185419155428:web:a18e84c762d132b43b29f1',recaptcha:''},
- vrij:true,                            // proefversie: trainingen en Net-duik ook zonder inloggen. Op false: trainingen alleen voor trainers
+ vrij:true,                            // trainingen en Net-duik ook zonder inloggen. Op false: trainingen alleen voor trainers
  vapid:'',                             // openbare sleutel voor pushmeldingen
  mail:'',wekker:'',web3forms:'',       // eigen diensten voor mail en directe meldingen
  repo:'Bruggink64/VolleybalKeistadAPP',

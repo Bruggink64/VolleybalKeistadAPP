@@ -1,7 +1,7 @@
 {
-  "name": "Keistad (proefversie)",
-  "short_name": "Keistad proef",
-  "description": "Proefversie, niet de officiële app van AVV Keistad. Wedstrijden, standen, historie, trainingen en oefeningen.",
+  "name": "AVV Keistad",
+  "short_name": "Keistad",
+  "description": "Wedstrijden, standen, historie, trainingen en oefeningen.",
   "lang": "nl",
   "start_url": "./",
   "scope": "./",

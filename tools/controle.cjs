@@ -1,4 +1,4 @@
-// tools/controle.cjs – controle van de proefversie. Gebruik: node tools/controle.cjs [map voor schermafdrukken]
+// tools/controle.cjs – controle van de app. Gebruik: node tools/controle.cjs [map voor schermafdrukken]
 // 1. elk script is geldig en elk bestand uit index.html bestaat; 2. nergens staat iets van de club waar de app vandaan komt, geen
 // sleutels (behalve de openbare van het eigen Firebase-project in club-config.js) en geen e-mailadressen; 3. alle schermen openen op
 // telefoon en computer zonder fouten, zonder verkeer naar een andere database dan die van Keistad en met alle opslag onder ksd:. De Nevobo wordt nagebootst: de controle hangt dus niet af van internet.
@@ -10,7 +10,7 @@ for(const f of files.filter(f=>/\.(js|cjs|mjs)$/.test(f)))try{execFileSync(proce
 const html=fs.readFileSync(path.join(R,'index.html'),'utf8');
 const nodig=[...html.matchAll(/(?:src|href)="([^":#?]+\.(?:js|css|svg|png|webmanifest))"/g)].map(m=>m[1]).concat((/data-later="([^"]+)"/.exec(html)||['',''])[1].split(/\s+/).filter(Boolean));
 nodig.filter(f=>!/^\/\//.test(f)&&!fs.existsSync(path.join(R,f))).forEach(f=>mis('bestand ontbreekt: '+f));
-/name="robots" content="noindex/.test(html)&&/class="proef/.test(html)?goed('noindex en proefbalk staan in index.html'):mis('noindex of proefbalk ontbreekt');
+/noindex|proefversie\)/i.test(html)?mis('index.html noemt nog noindex of proefversie'):goed('geen noindex of proefversie in index.html');
 // 2 (de verboden woorden staan hier in stukjes, anders vindt de controle zichzelf)
 const ver=new RegExp(['wouden'+'berg','CKL8'+'Z3K','de '+'camp\\b','AIza'+'[\\w-]{20}','workers\\.'+'dev','hearth'+'bot',"web3forms\\.com.{0,400}access_key:'[0-9a-f]{8}"].join('|'),'i'),mail=/[\w.+-]+@(gmail|msn|hotmail|outlook|live|ziggo|kpn)[\w.-]*\.\w+/i;
 const CONF=fs.readFileSync(path.join(R,'club-config.js'),'utf8'),EIGEN=(/apiKey:'([^']*)'/.exec(CONF)||['',''])[1],PROJ=(/projectId:'([^']*)'/.exec(CONF)||['',''])[1];
@@ -42,8 +42,8 @@ const UITS=rss(item('AVV Keistad DS 1 - Testclub DS 3, Uitslag: 3-1','Setstanden
   T.thuis==='DS 1,DS 2'&&T.teams==='DS 1,DS 2,HS 1'?goed(naam+': teams en thuishallen kloppen'):mis(naam+': teams of thuis klopt niet '+JSON.stringify(T));
   for(const v of ['home','gen','sen','rot','def','aanval','gf','mijn','mijntr','mijnoef','meer','privacy','toto','historie','leerlijn']){
    await p.evaluate(v=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());setView(v);scrollTo(0,0);},v);await p.waitForTimeout(900);
-   const o=await p.evaluate(v=>{const e=document.getElementById('v_'+v);return {leeg:!e||e.style.display==='none'||e.innerText.trim().length<20,breed:document.documentElement.scrollWidth-innerWidth,proef:(()=>{const q=document.querySelector('.proef');return !!q&&q.offsetHeight>10;})()};},v);
-   if(o.leeg)mis(naam+': scherm '+v+' is leeg');if(o.breed>1)mis(naam+': scherm '+v+' is '+o.breed+' px te breed');if(!o.proef)mis(naam+': geen proefbalk op '+v);
+   const o=await p.evaluate(v=>{const e=document.getElementById('v_'+v);return {leeg:!e||e.style.display==='none'||e.innerText.trim().length<20,breed:document.documentElement.scrollWidth-innerWidth};},v);
+   if(o.leeg)mis(naam+': scherm '+v+' is leeg');if(o.breed>1)mis(naam+': scherm '+v+' is '+o.breed+' px te breed');
    if(UIT)await p.screenshot({path:path.join(UIT,naam+'-'+v+'.png')});
   }
   await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());vvwSpel.naar();});await p.click('[data-spel=start]');await p.waitForTimeout(500);

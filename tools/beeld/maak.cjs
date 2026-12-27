@@ -1,5 +1,5 @@
-// tools/beeld/maak.cjs – tekent alle beelden van de proefversie zelf: embleem (een kei met een volleybal erop), pictogrammen, bal en
-// de drie vlakken in de banner op Home. Het clublogo staat in tools/beeld/logo.png: pas openbaar maken met akkoord van AVV Keistad.
+// tools/beeld/maak.cjs – tekent alle beelden van de app zelf: embleem (een kei met een volleybal erop), pictogrammen, bal en
+// de drie vlakken in de banner op Home. Het clublogo staat in tools/beeld/logo.png, gebruikt met akkoord van AVV Keistad.
 // Gebruik: node tools/beeld/maak.cjs   (heeft Playwright met Chromium nodig); zet ook het embleem in de kop van index.html.
 const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..','..'),ROOD='#D22229',NAVY='#00072D',BLAUW='#1E58BF',WIT='#fff';
 const svg=(vb,in_)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${in_}</svg>`;
@@ -19,7 +19,7 @@ const kei=(rand=9)=>{const bl=`<g transform="translate(182 66)">`;
  +bl+balIn(62,'k')+'</g>';};
 const LOGO='data:image/png;base64,'+fs.readFileSync(path.join(__dirname,'logo.png')).toString('base64');
 const embleem=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><image href="${LOGO}" width="400" height="400"/></svg>`;
-const icoon=(schaal,hoek,proef)=>svg('0 0 512 512',`<rect width="512" height="512" rx="${hoek}" fill="${NAVY}"/><path d="M0 330 L512 150 V512 H0 Z" fill="${BLAUW}" opacity=".35"/><g transform="translate(256 ${proef?198:256}) scale(${schaal}) translate(-200 -200)"><image href="${LOGO}" width="400" height="400"/></g>${proef?`<rect y="392" width="512" height="120" fill="${WIT}"/><text x="256" y="484" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,Arial,sans-serif" font-weight="800" font-size="104" letter-spacing="10" fill="${NAVY}">PROEF</text>`:''}`);
+const icoon=(schaal,hoek)=>svg('0 0 512 512',`<rect width="512" height="512" rx="${hoek}" fill="${NAVY}"/><path d="M0 330 L512 150 V512 H0 Z" fill="${BLAUW}" opacity=".35"/><g transform="translate(256 256) scale(${schaal}) translate(-200 -200)"><image href="${LOGO}" width="400" height="400"/></g>`);
 // banner: Koppelpoort, kei en smash, alleen vlakken (eigen tekening)
 const grond=(k)=>`<rect width="1000" height="1000" fill="${k}"/>`;
 const net=(x,y,b,h,st)=>{let s=`<g stroke="#fff" stroke-opacity=".38" stroke-width="4">`;for(let i=0;i<=b;i+=st)s+=`<path d="M${x+i} ${y}V${y+h}"/>`;for(let i=0;i<=h;i+=st)s+=`<path d="M${x} ${y+i}H${x+b}"/>`;return s+`</g><rect x="${x}" y="${y-14}" width="${b}" height="30" fill="#fff"/><rect x="${x}" y="${y-14}" width="${b}" height="8" fill="${ROOD}"/>`;};
@@ -35,8 +35,8 @@ const zaal=svg('0 0 1600 1000',`<rect width="1600" height="1000" fill="${NAVY}"/
   await p.screenshot({path:path.join(R,f),omitBackground:!!doorzichtig});};
  fs.writeFileSync(path.join(R,'bal.svg'),bal);
  [['held-poort',held1],['held-kei',held2],['held-bal',held3],['zaal',zaal]].forEach(([n,s])=>fs.writeFileSync(path.join(R,'img',n+'.svg'),s));
- await shot(icoon(.93,0,true),512,512,'icon-512.png');await shot(icoon(.93,0,true),192,192,'icon-192.png');await shot(icoon(.93,0,true),180,180,'apple-touch-icon.png');
- await shot(icoon(.78,0,true),512,512,'icon-maskable-512.png');await shot(embleem,32,32,'favicon-32.png','png',true);await shot(embleem,96,96,'favicon-96.png','png',true);
+ await shot(icoon(.93,0),512,512,'icon-512.png');await shot(icoon(.93,0),192,192,'icon-192.png');await shot(icoon(.93,0),180,180,'apple-touch-icon.png');
+ await shot(icoon(.78,0),512,512,'icon-maskable-512.png');await shot(embleem,32,32,'favicon-32.png','png',true);await shot(embleem,96,96,'favicon-96.png','png',true);
  // witte volleybal voor de statusbalk van Android (alleen vorm, geen kleur)
  await shot(svg('-104 -104 208 208',`<mask id="m"><circle r="98" fill="#fff"/><g fill="none" stroke="#000" stroke-width="11">${[0,120,240].map(g=>`<g transform="rotate(${g})"><path d="M0 0 C37 -15 51 -54 42 -102 M-31 -21 C-10 -42 -10 -73 -22 -103"/></g>`).join('')}</g></mask><circle r="98" fill="#fff" mask="url(#m)"/>`),96,96,'badge-96.png','png',true);
  const logo=await shot(embleem,400,400,null,'webp');

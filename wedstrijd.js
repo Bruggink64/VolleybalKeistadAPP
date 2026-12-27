@@ -216,7 +216,7 @@ function teken(){
 // ---- agenda en delen ----
 function agenda(c){
  const w=c.w,a=adresVan(c),f=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),ie=s=>String(s).replace(/[\\;,]/g,x=>'\\'+x).replace(/\n/g,'\\n');
- const lijn=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AVV Keistad//Trainersapp//NL','BEGIN:VEVENT','UID:'+w.t+'-'+H.sleutel(w.team)+'@keistad-proef','DTSTAMP:'+f(Date.now()),
+ const lijn=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AVV Keistad//Trainersapp//NL','BEGIN:VEVENT','UID:'+w.t+'-'+H.sleutel(w.team)+'@keistad','DTSTAMP:'+f(Date.now()),
   'DTSTART:'+f(w.t),'DTEND:'+f(w.t+((c.m&&c.m.lengte)||120)*60e3),'SUMMARY:'+ie('Volleybal: '+titel(w)),'LOCATION:'+ie([a.naam,a.regel].filter(Boolean).join(', ')),
   'DESCRIPTION:'+ie('Route: '+routeUrl(c)+'\nWedstrijd: '+w.url),'END:VEVENT','END:VCALENDAR'];
  const u=URL.createObjectURL(new Blob([lijn.join('\r\n')],{type:'text/calendar'})),l=document.createElement('a');

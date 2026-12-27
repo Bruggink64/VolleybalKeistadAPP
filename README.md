@@ -1,6 +1,6 @@
-# Keistad volleybalapp (proefversie)
+# App van AVV Keistad
 
-**Proefversie, niet de officiële app van AVV Keistad.** Een kopie van een bestaande trainings- en wedstrijdapp, omgezet naar AVV Keistad (Amersfoort) om mee te proberen. De app staat niet in zoekmachines (`noindex`) en toont altijd de balk "Proefversie".
+Trainings- en wedstrijdapp voor AVV Keistad (Amersfoort): programma, uitslagen, standen, clubhistorie, oefeningen en teams.
 
 Statische webapp zonder bouwstap: open `index.html` via een webserver, of zet GitHub Pages aan op `main`.
 
@@ -23,10 +23,6 @@ De app gebruikt een eigen, gratis Firebase-project (`keistad-volleybalapp`, Spar
 ## Wat nog niet werkt
 
 Meldingen op de telefoon, mail vanuit de app, de AI-hulp bij oefeningen, de teamranglijst van Net-duik en de punten van de Club-Toto (die hebben een eigen taak op een server nodig). Goedgekeurde ideeën worden met de hand opgepakt.
-
-## Vóór echt gebruik
-
-Toestemming van AVV Keistad (naam, logo, foto's), de fotograaf en van de makers van de mini-oefeningen (VolleyWijzer, Nevobo).
 
 ## Controle
 

@@ -184,7 +184,7 @@ function achtergrond(g,logo,label,sub,ont){
  // voettekst
  g.fillStyle='rgba(0,7,45,.8)';rr(g,W/2-390,H-(STORY?300:48)-22,780,44,22);g.fill();
  g.fillStyle='rgba(255,255,255,.6)';g.font='600 22px "Open Sans",system-ui,sans-serif';g.textAlign='center';
- g.fillText('PROEFVERSIE  ·  GEEN OFFICIËLE POSTER VAN AVV KEISTAD',W/2,H-(STORY?300:48));
+ g.fillText('VOLLEYBALVERENIGING KEISTAD  ·  AVVKEISTAD.NL',W/2,H-(STORY?300:48));
  return y;
 }
 
@@ -279,7 +279,7 @@ async function maakWedstrijdCanvas(opts){
  if(mvp){y+=58;g.fillStyle=t1;pas(g,mvp,B,54,34);g.fillText(mvp,M,y);}
  // onderregel
  g.fillStyle='rgba(255,255,255,.85)';g.font=TXT(24);const vy=H-onder-40;
- g.fillText('Proefversie, geen officiële poster van AVV Keistad',M,vy);
+ g.fillText(CLUB.site,M,vy);
  if(logo&&logo.naturalWidth){const lh=100,lw=lh*logo.naturalWidth/logo.naturalHeight;g.drawImage(logo,W-M-lw,vy+8-lh,lw,lh);}
 
  return cv;

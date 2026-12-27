@@ -227,7 +227,7 @@ function elkeTel(){
  // stand elk half uur; zonder gegevens (tv sneller aan dan het internet) elke halve minuut opnieuw proberen
  const S=H.S,nood=!H.D;
  if(Date.now()-laatstV>(nood?30e3:30*6e4)&&(nood||!S||Date.now()-(S.bij||0)>30*6e4)){laatstV=Date.now();H.ververs();}
- const bij=H.D&&H.D.bij;$('.ct-v p').textContent=bij&&Date.now()-bij>20*6e4?'Bijgewerkt '+kortDag(bij)+' '+H.tijd(new Date(bij)):'Proefversie, niet officieel';
+ const bij=H.D&&H.D.bij;$('.ct-v p').textContent=bij&&Date.now()-bij>20*6e4?'Bijgewerkt '+kortDag(bij)+' '+H.tijd(new Date(bij)):CLUB.site;
 }
 
 // ---------- bediening ----------

@@ -710,7 +710,7 @@ function agendaAlles(t){
  const P=spKomend(t);if(!P.length){melding('Geen komende wedstrijden');return;}
  const f=x=>new Date(x).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),ie=s=>String(s).replace(/[\;,]/g,x=>'\\'+x).replace(/\n/g,'\\n'),H=window.HM;
  const r=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AVV Keistad//App//NL','X-WR-CALNAME:'+ie('Volleybal '+t.team)];
- P.forEach(w=>r.push('BEGIN:VEVENT','UID:'+w.t+'-'+(H.sleutel?H.sleutel(w.team):norm(w.team))+'@keistad-proef','DTSTAMP:'+f(Date.now()),'DTSTART:'+f(w.t),'DTEND:'+f(w.t+120*60e3),
+ P.forEach(w=>r.push('BEGIN:VEVENT','UID:'+w.t+'-'+(H.sleutel?H.sleutel(w.team):norm(w.team))+'@keistad','DTSTAMP:'+f(Date.now()),'DTSTART:'+f(w.t),'DTEND:'+f(w.t+120*60e3),
   'SUMMARY:'+ie('Volleybal: '+kortNaam(w.a)+' – '+kortNaam(w.b)),'LOCATION:'+ie([w.zaal,w.plaats].filter(Boolean).join(', ')),'DESCRIPTION:'+ie((H.isThuis(w)?'Thuiswedstrijd':'Uitwedstrijd')+(w.url?'\nWedstrijd: '+w.url:'')),'END:VEVENT'));
  r.push('END:VCALENDAR');
  const u=URL.createObjectURL(new Blob([r.join('\r\n')],{type:'text/calendar'})),l=document.createElement('a');
