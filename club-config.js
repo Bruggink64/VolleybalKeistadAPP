@@ -1,6 +1,6 @@
 // club-config.js – alles wat bij de club hoort op één plek. Laadt als allereerste script (index.html), vóór alle andere.
 // De app van AVV Keistad (Amersfoort) heeft een eigen Firebase-project (fb). Maak je fb leeg, dan staan inloggen,
-// Beheer, ideeën sturen en ranglijsten online uit. Meldingen, app-mail en AI-hulp zijn niet ingesteld (vapid, mail, recaptcha leeg). Programma, uitslagen en standen komen rechtstreeks van de Nevobo.
+// Beheer, ideeën sturen en ranglijsten online uit. Meldingen, app-mail en AI-hulp zijn niet ingesteld (vapid, mail, recaptcha, meedenk leeg). Programma, uitslagen en standen komen rechtstreeks van de Nevobo.
 // Zet hier nooit een e-mailadres of een geheime sleutel neer: iedereen kan dit bestand lezen.
 (function(){
 'use strict';
@@ -23,6 +23,8 @@ const C=window.CLUB={
  vrij:true,                            // trainingen en Net-duik ook zonder inloggen. Op false: trainingen alleen voor trainers
  vapid:'',                             // openbare sleutel voor pushmeldingen
  mail:'',wekker:'',web3forms:'',       // eigen diensten voor mail en directe meldingen
+ meedenk:'',                           // adres van de AI-meedenker (tools/meedenker); leeg = de knop Idee? opent het gewone formulier
+ taken:false,                          // op true zodra de meldingen-taken draaien en tools/firestore.rules is gepubliceerd: Wie van ons? en Net-duik-duel
  repo:'Bruggink64/VolleybalKeistadAPP',
  host:'bruggink64.github.io'
 };

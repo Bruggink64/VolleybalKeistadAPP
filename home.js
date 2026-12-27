@@ -919,7 +919,7 @@ window.addEventListener('vvwacties',()=>{try{vulActies();}catch(e){}});
 let bezig=false;
 async function ververs(){
  if(bezig)return;bezig=true;fout='';const b=$('hm_ver');if(b){b.disabled=true;b.classList.add('laadt');}
- laadStand().then(x=>{S=x;if(!bezig)teken();}).catch(()=>{});
+ laadStand().then(x=>{const eerst=!S;S=x;if(!bezig)teken();if(eerst&&window.mijnVerversen)mijnVerversen();}).catch(()=>{});
  try{D=await laad();}
  catch(e){fout=D?'Geen verbinding, dit is de stand van '+new Date(D.bij).toLocaleString('nl-NL',{...TZ,weekday:'short',hour:'2-digit',minute:'2-digit'}):'De wedstrijden konden niet worden geladen. Probeer het later opnieuw';}
  finally{bezig=false;teken();}

@@ -1,0 +1,48 @@
+# Melding op de telefoon de avond vóór een wedstrijd (push.js in de app, tools/push-wedstrijd.mjs), en op maandag het clubnieuws.
+# GitHub start een geplande taak vaak uren te laat of slaat hem over. Daarom meer starttijden (UTC): 's middags en 's avonds voor morgen,
+# 's ochtends voor wat gemist is. De taak wacht zelf tot 17:30 en verstuurt niets dubbel (pushstatus/wedstrijd).
+# Geheimen (Settings > Secrets and variables > Actions): PUSH_VAPID_PRIVATE en PUSH_WACHTWOORD. Zonder die doet de taak niets.
+name: Melding dag voor wedstrijd
+on:
+  schedule:
+    - cron: '7,37 14-21 * * *'
+    - cron: '7,37 7-9 * * *'
+  workflow_dispatch:
+    inputs:
+      proef:
+        description: 'Alleen tonen wat er verstuurd zou worden (1 = ja)'
+        default: '1'
+permissions:
+  contents: read
+concurrency:
+  group: push-wedstrijd
+  cancel-in-progress: false
+jobs:
+  melding:
+    runs-on: ubuntu-latest
+    timeout-minutes: 210
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-package-lock web-push@3
+      - run: node tools/push-wedstrijd.mjs
+        env:
+          PUSH_VAPID_PRIVATE: ${{ secrets.PUSH_VAPID_PRIVATE }}
+          PUSH_WACHTWOORD: ${{ secrets.PUSH_WACHTWOORD }}
+          PROEF: ${{ github.event.inputs.proef || '0' }}
+      # op maandag van 8 tot 21 uur één keer het clubnieuws van de afgelopen week (tools/push-nieuws.mjs); andere dagen stopt hij meteen
+      - if: always()
+        run: node tools/push-nieuws.mjs
+        env:
+          PUSH_VAPID_PRIVATE: ${{ secrets.PUSH_VAPID_PRIVATE }}
+          PUSH_WACHTWOORD: ${{ secrets.PUSH_WACHTWOORD }}
+          PROEF: ${{ github.event.inputs.proef || '0' }}
+      # tussen 8 en 12 uur één keer: de kans van een team in de poule is flink veranderd (tools/push-kans.mjs)
+      - if: always()
+        run: node tools/push-kans.mjs
+        env:
+          PUSH_VAPID_PRIVATE: ${{ secrets.PUSH_VAPID_PRIVATE }}
+          PUSH_WACHTWOORD: ${{ secrets.PUSH_WACHTWOORD }}
+          PROEF: ${{ github.event.inputs.proef || '0' }}

@@ -22,8 +22,12 @@ De app gebruikt een eigen, gratis Firebase-project (`keistad-volleybalapp`, Spar
 
 ## Wat nog niet werkt
 
-Meldingen op de telefoon, mail vanuit de app, de AI-hulp bij oefeningen, de teamranglijst van Net-duik en de punten van de Club-Toto (die hebben een eigen taak op een server nodig). Goedgekeurde ideeën worden met de hand opgepakt.
+Mail vanuit de app en de AI-hulp. Goedgekeurde ideeën worden met de hand opgepakt.
+
+Klaar maar nog uit: meldingen op de telefoon, Wie van ons?, het Net-duik-duel, de teamranglijst van Net-duik en de punten van de Club-Toto. Zo zet je ze aan: [MELDINGEN.md](MELDINGEN.md).
 
 ## Controle
+
+Overgenomen van de moederapp tot en met versie 1.103.2.
 
 `node tools/controle.cjs` controleert de code en opent de app op telefoon en computer. Draait ook bij elke wijziging (`.github/workflows/controle.yml`).

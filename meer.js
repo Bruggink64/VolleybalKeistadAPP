@@ -71,6 +71,12 @@ M.meldingen.splice(M.meldingen.length,0,{
  zichtbaar:()=>!!P()&&P().kan()!=='uit',aan:()=>!!P()&&P().nieuwsAan(),kan:()=>!!P()&&P().kan()==='ok',
  zet:async aan=>{await zetPush(()=>P().zetNieuws(aan));melding('Clubnieuws op maandag staat '+(aan?'aan':'uit'));}
 });
+M.meldingen.splice(M.meldingen.length,0,{
+ id:'kans',titel:'De kans van je team',uitleg:'Een berichtje in de ochtend als een uitslag jullie kans op de titel of op een betere plek flink verandert.',
+ zichtbaar:()=>!!P()&&P().kan()!=='uit'&&kansTeams().length>0,aan:()=>!!P()&&P().kansAan(),kan:()=>!!P()&&P().kan()==='ok',
+ zet:async aan=>{await zetPush(()=>P().zetKans(aan,kansTeams()));melding(aan?'Je krijgt bericht als de kans van je team verandert':'Bericht over de kans van je team staat uit');}
+});
+const kansTeams=()=>mijneTeams().filter(t=>!/^(L|N|CMV)\s?\d/i.test(t)); // mini's niet (kans.js)
 // alle teams waar je bij hoort (rooster.js), anders het ene team van hierboven
 function mijneTeams(){let L=[];try{L=window.vvwRooster?vvwRooster.mijnTeams():[];}catch(e){}if(L.length)return L.slice(0,5);const t=mijnTeam();return t?[t]:[];}
 async function zetPush(f){try{await f();}catch(e){const c=e&&e.code,x=new Error('push');
@@ -178,7 +184,7 @@ window.addEventListener('vvwmeldingen',()=>{lijstGezien();teller();ververs();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)ververs();});
 
 // ---------- Privacyverklaring ----------
-// Korte tekst op B1-niveau. Bij een wijziging: datum onderaan bijwerken. Komt er een dienst bij (meldingen, app-mail, AI-hulp, reCAPTCHA)?
+// Korte tekst op B1-niveau. Bij een wijziging: datum onderaan bijwerken. Meldingen, Wie van ons? en de wekker verschijnen vanzelf zodra ze in club-config.js aan staan. Komt er een dienst bij (app-mail, AI-hulp, reCAPTCHA)?
 // Zet die dan eerst hier in.
 const PRIV=[
  ['Welke gegevens?',
@@ -187,6 +193,8 @@ const PRIV=[
   +'<li><b>Spelersgegevens:</b> rugnummer en positie, als de trainer die invult.</li>'
   +'<li><b>Aanwezigheid:</b> of je er bent bij een training of wedstrijd, en bij een afmelding de reden.</li>'
   +'<li><b>Meedoen:</b> complimenten, je stem op de speler van de wedstrijd, je voorspellingen in de Club-Toto, de thuis-challenge en je score bij Net-duik.</li>'
+  +(CLUB.taken?'<li><b>Wie van ons? en het Net-duik-duel:</b> op wie je stemt en je scores in een duel met een teamgenoot.</li>':'')
+  +(CLUB.vapid?'<li><b>Meldingen:</b> zet je ze aan, dan bewaren we een code van je toestel, je teams en soms je accountnummer. Geen naam. De laatste 20 meldingen staan alleen op je eigen toestel.</li>':'')
   +'<li><b>Spelervolgkaarten:</b> notities van de trainer over hoe een speler groeit.</li>'
   +'<li><b>Ideeën:</b> wat je instuurt, met je naam als je die invult.</li>'
   +'<li><b>Fouten in de app:</b> loopt de app vast op een fout, dan meldt hij dat zelf: welke fout, welke versie, welk scherm en welk soort toestel en browser. Zonder je naam, account of team.</li>'
@@ -199,6 +207,7 @@ const PRIV=[
   +'<li><b>Spelers en ouders</b> zien hun eigen gegevens en wat de trainer met het team deelt.</li>'
   +'<li><b>Teamgenoten</b> zien de voornamen van spelers die komen. Een afmelding en de reden zien alleen jij en je trainers. Een compliment zien alleen de gever en de ontvanger.</li>'
   +'<li><b>Stemmen en thuis-challenge</b> ziet je team. Je voorspellingen in de Club-Toto zie je alleen zelf.</li>'
+  +(CLUB.taken?'<li><b>Wie van ons?</b> Je stem ziet niemand. Na het tellen worden de stemmen gewist en ziet je team wie het werd. Een duel zien alleen de twee spelers.</li>':'')
   +'<li><b>Net-duik:</b> speel je met een account mee voor je team, dan ziet iedereen met een bevestigd account je voornaam, team, rol en beste score.</li>'
   +'<li><b>De twee beheerders</b> van de app zien accounts, teams, ingestuurde ideeën en foutmeldingen, om rollen te geven en de app te verbeteren. Wat zij in Beheer wijzigen, staat met naam en tijd in een logboek dat alleen beheerders zien.</li>'
   +'<li>Een goedgekeurd idee is openbaar te lezen zolang eraan gewerkt wordt, zonder je naam.</li>'
@@ -206,6 +215,8 @@ const PRIV=[
  ['Andere diensten',
   '<ul><li>Programma, uitslagen en standen komen rechtstreeks van de Nevobo. Daarvoor sturen we geen gegevens van jou.</li>'
   +'<li>Log je in met Google, dan geeft Google je naam en e-mailadres door. De mail om je adres te bevestigen of je wachtwoord te wijzigen stuurt Google Firebase.</li>'
+  +(CLUB.vapid?'<li>Een melding gaat via de meldingendienst van je toestel (Google, Apple, Mozilla of Microsoft). De inhoud is versleuteld. Het versturen gebeurt vanaf GitHub.</li>':'')
+  +(CLUB.wekker?'<li>Doe je iets waar een melding bij hoort, dan geeft de app een seintje via Cloudflare, met je inlogbewijs. Cloudflare bewaart dat niet.</li>':'')
   +'<li>Lettertypen en de inlogmodule komen van Google en de 3D-tekeningen van jsDelivr. Het kaartje op de wedstrijdpagina komt van OpenStreetMap. De app staat op GitHub Pages. Die diensten zien, zoals bij elke website, je internetadres en je browser.</li></ul>'],
  ['Hoe lang?',
   '<ul><li>Je account: zolang je de app gebruikt. Stop je, dan halen we het op verzoek weg.</li>'

@@ -4,6 +4,7 @@
 // telefoon en computer zonder fouten, zonder verkeer naar een andere database dan die van Keistad en met alle opslag onder ksd:. De Nevobo wordt nagebootst: de controle hangt dus niet af van internet.
 const fs=require('fs'),path=require('path'),http=require('http'),{execFileSync}=require('child_process');
 const R=path.join(__dirname,'..'),UIT=process.argv[2],fout=[];const mis=t=>{fout.push(t);console.log('FOUT  '+t);},goed=t=>console.log('goed  '+t);
+const WERKER=path.join('tools','planner','worker.js'); // draait los bij Cloudflare en heeft daarom de openbare websleutel zelf nodig
 const files=[];(function loop(d){for(const f of fs.readdirSync(d,{withFileTypes:true})){if(['.git','node_modules'].includes(f.name))continue;const p=path.join(d,f.name);f.isDirectory()?loop(p):files.push(path.relative(R,p));}})(R);
 // 1
 for(const f of files.filter(f=>/\.(js|cjs|mjs)$/.test(f)))try{execFileSync(process.execPath,['--check',path.join(R,f)],{stdio:'pipe'});}catch(e){mis(f+' is geen geldige code');}
@@ -15,7 +16,7 @@ nodig.filter(f=>!/^\/\//.test(f)&&!fs.existsSync(path.join(R,f))).forEach(f=>mis
 const ver=new RegExp(['wouden'+'berg','CKL8'+'Z3K','de '+'camp\\b','AIza'+'[\\w-]{20}','workers\\.'+'dev','hearth'+'bot',"web3forms\\.com.{0,400}access_key:'[0-9a-f]{8}"].join('|'),'i'),mail=/[\w.+-]+@(gmail|msn|hotmail|outlook|live|ziggo|kpn)[\w.-]*\.\w+/i;
 const CONF=fs.readFileSync(path.join(R,'club-config.js'),'utf8'),EIGEN=(/apiKey:'([^']*)'/.exec(CONF)||['',''])[1],PROJ=(/projectId:'([^']*)'/.exec(CONF)||['',''])[1];
 if(PROJ&&PROJ!=='keistad-volleybalapp')mis('club-config.js wijst naar een ander Firebase-project: '+PROJ);
-for(const f of files.filter(f=>!/\.(png|webp|jpg)$/.test(f))){let t=fs.readFileSync(path.join(R,f),'utf8');if(f==='club-config.js'&&EIGEN)t=t.replace(EIGEN,'');t=t.split('\n');t.forEach((r,i)=>{const m=ver.exec(r)||mail.exec(r);if(m)mis(f+':'+(i+1)+' bevat "'+m[0]+'"');});}
+for(const f of files.filter(f=>!/\.(png|webp|jpg)$/.test(f))){let t=fs.readFileSync(path.join(R,f),'utf8');if((f==='club-config.js'||f===WERKER)&&EIGEN)t=t.replace(EIGEN,'');t=t.split('\n');t.forEach((r,i)=>{const m=ver.exec(r)||mail.exec(r);if(m)mis(f+':'+(i+1)+' bevat "'+m[0]+'"');});}
 goed('bestanden doorzocht: '+files.length);
 // 3
 const TYPE={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',png:'image/png',json:'application/json',webmanifest:'application/manifest+json'};

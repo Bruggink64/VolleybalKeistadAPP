@@ -237,6 +237,7 @@ function geeftMelding(url,opt){
  if(col==='spelersinfo')return b.includes('"prik":')&&b.includes('\\"m\\":1'); // prikbord met pushmelding
  if(col==='teamhulp')return /"ruil":\{"booleanValue":true/.test(b);         // rij- of wasbeurt aangeboden
  if(col==='compliment')return true;                                          // compliment van een teamgenoot
+ if(col==='duel')return true;                                                // teamgenoot is aan zet in een duel
  if(col==='suggesties')return st('verwerkt');                              // inzender: staat live
  return false;
 }
@@ -399,10 +400,11 @@ const close=()=>{if(dlg)dlg.close();if(location.hash==='#beheer')history.replace
 
 // formulier voor trainers
 let last=0;
-function form(oef){
+function form(oef,vul){ // vul: {tekst,soort} van de meedenker (meedenk.js)
  const app=overApp(oef),VRAAG=app?'Wat zou je graag willen, of wat kan beter?':'Wat kan beter, of welke oefening mis je?';
  const d=show('<form novalidate><h2>'+(app?'Heb je een idee?':'Suggestie sturen')+' <button type="button" data-x>Sluiten</button></h2>'
-  +'<p class="sgsub">'+(app?'De beheerder krijgt meteen bericht. Wordt je idee gebouwd, dan zie je dat hier in de app.':esc(oef))+'</p>'
+  +'<p class="sgsub">'+(app?(window.CLUB&&CLUB.vapid?'De beheerder krijgt meteen bericht. ':'De beheerder leest elk idee. ')+'Wordt je idee gebouwd, dan zie je dat hier in de app.':esc(oef))+'</p>'
+  +(!vul&&window.vvwMeedenk?'<div class="sgr"><button type="button" data-meedenk>Denk met me mee</button></div>':'')
   +'<label>Soort</label><div class="sgr" role="radiogroup">'+(app?SOORTAPP:SOORT).map((s,i)=>'<button type="button" role="radio" data-s="'+esc(s)+'" aria-checked="'+(i===0)+'" class="'+(i===0?'on':'')+'">'+esc(s)+'</button>').join('')+'</div>'
   +'<label for="sg_t">Je suggestie</label><textarea id="sg_t" maxlength="2000" placeholder="'+VRAAG+'"></textarea>'
   +'<label for="sg_n">Je naam (mag leeg blijven)</label><input id="sg_n" maxlength="80" autocomplete="name">'
@@ -411,7 +413,9 @@ function form(oef){
   +'<div class="sgf"><button type="button" class="lnk" data-beheer>Beheer</button><button type="submit" class="sgo">Versturen</button></div></form>');
  const $=s=>d.querySelector(s);
  $('#sg_n').value=LS.get('sug_naam')||'';
+ if($('[data-meedenk]'))$('[data-meedenk]').onclick=()=>window.vvwMeedenk(oef);
  d.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{d.querySelectorAll('[data-s]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b);});$('#sg_t').placeholder=b.dataset.s==='Fout in de app'?'Wat ging er mis? Wat deed je, wat zag je en wat had je verwacht?':b.dataset.s==='Nieuwe oefening'?'Welke oefening mis je? Wat doen de spelers?':VRAAG;});
+ if(vul){$('#sg_t').value=String(vul.tekst||'').slice(0,2000);const s=[...d.querySelectorAll('[data-s]')].find(b=>b.dataset.s===vul.soort);if(s)s.click();}
  $('[data-x]').onclick=close;
  $('[data-beheer]').onclick=admin;
  $('form').onsubmit=async e=>{
@@ -421,7 +425,7 @@ function form(oef){
   if($('#sg_w').value){close();return;} // ingevuld door een spambot
   if(Date.now()-last<60000){$('#sg_e').textContent='Even wachten, je hebt net al iets verstuurd.';return;}
   const btn=$('.sgo');btn.disabled=true;btn.textContent='Versturen...';
-  try{const nid=await send({oefening:oef,soort,tekst,naam});mijnToevoegen(nid,oef);pushInzender(nid);meld({oefening:oef,soort,tekst,naam});last=Date.now();LS.set('sug_naam',naam);close();msg('Bedankt! Je suggestie is verstuurd.');}
+  try{const nid=await send({oefening:oef,soort,tekst,naam});mijnToevoegen(nid,oef);if(window.vvwMeedenk)window.vvwMeedenk.klaar();pushInzender(nid);meld({oefening:oef,soort,tekst,naam});last=Date.now();LS.set('sug_naam',naam);close();msg('Bedankt! Je suggestie is verstuurd.');}
   catch(err){btn.disabled=false;btn.textContent='Versturen';$('#sg_e').textContent=err&&err.status===403?'Versturen lukte niet. Wacht een minuutje en probeer het dan opnieuw.':'Versturen lukte niet. Controleer je internet en probeer het opnieuw.';}
  };
  setTimeout(()=>{const x=$('#sg_t');if(x)x.focus();},30);
@@ -1090,8 +1094,8 @@ function sure(b){return new Promise(res=>{if(b.dataset.sure){res(true);return;}b
 // zonder database: vertellen wat er nog niet werkt in plaats van een knop die niets doet
 function proefUit(wat){const d=show('<div class="sgb"><h2>'+esc(wat)+' <button type="button" data-x>Sluiten</button></h2><p>'+esc(wat)+' werkt zodra de app van Keistad een eigen database heeft.</p><p class="sgsub">Programma, uitslagen, standen, oefeningen en trainingen werken wel. Wat je bewaart, blijft op dit apparaat.</p></div>');d.querySelector('[data-x]').onclick=close;}
 window.vvwProefUit=proefUit;
-const open=t=>ON?form(t):proefUit('Ideeën sturen');
-window.vvwSuggestie=open; // ideeknop.js
+const open=(t,vul)=>ON?form(t,vul):proefUit('Ideeën sturen');
+window.vvwSuggestie=open;window.vvwSugVenster={show,close}; // ideeknop.js en meedenk.js
 // welke oefening: naam uit de kop, deel uit het tabblad
 function label(dr){
  const h=dr.querySelector('h3');
