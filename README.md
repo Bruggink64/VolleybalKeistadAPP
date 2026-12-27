@@ -9,8 +9,8 @@ Statische webapp zonder bouwstap: open `index.html` via een webserver, of zet Gi
 - `club-config.js`: alle clubgegevens op één plek (Nevobo-code, hallen, database). Laadt als eerste. Geeft alle opslag in de browser het voorvoegsel `ksd:`, omdat apps op hetzelfde webadres hun opslag delen.
 - Programma, uitslagen, standen en live standen komen rechtstreeks uit de openbare gegevens van de Nevobo (code CKL7S2R).
 - `historie-data.js`: eindstanden per seizoen, gemaakt met `node --use-env-proxy tools/historie.mjs` uit de Nevobo. Na elk seizoen in mei opnieuw draaien.
-- Banner op Home: `CLUB.banner` in `club-config.js` met de bestanden in `img/`. De foto's komen van avvkeistad.nl (Heren 1: Melanie Barbie Fotografie). **Pas openbaar maken met akkoord van de club, de fotograaf en de teams.** Haal je een foto weg, dan verschijnt de eigen tekening.
-- Beeld: `tools/beeld/maak.cjs` maakt de pictogrammen, de bal en de tekeningen. Het clublogo staat in `tools/beeld/logo.png` en in de kop van `index.html`; het is van AVV Keistad en mag pas openbaar met akkoord van de club.
+- Banner op Home: `CLUB.banner` in `club-config.js` met de bestanden in `img/`. De foto's komen van avvkeistad.nl (Heren 1: Melanie Barbie Fotografie). Gebruikt met akkoord van de club. Haal je een foto weg, dan verschijnt de eigen tekening.
+- Beeld: `tools/beeld/maak.cjs` maakt de pictogrammen, de bal en de tekeningen. Het clublogo staat in `tools/beeld/logo.png` en in de kop van `index.html`; het is van AVV Keistad en wordt gebruikt met akkoord van de club.
 
 ## Wat nog niet werkt
 

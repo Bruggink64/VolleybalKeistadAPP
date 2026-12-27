@@ -28,6 +28,7 @@ const UITS=rss(item('AVV Keistad DS 1 - Testclub DS 3, Uitslag: 3-1','Setstanden
  const {chromium}=require('playwright'),b=await chromium.launch();
  for(const [naam,vp] of [['telefoon',{width:390,height:844}],['computer',{width:1440,height:900}]]){
   const c=await b.newContext({viewport:vp,serviceWorkers:'block',deviceScaleFactor:UIT?2:1,hasTouch:naam==='telefoon',isMobile:naam==='telefoon'}),p=await c.newPage(),err=[],verkeer=new Set();
+  p.on('response',r=>{if(r.url().startsWith(url)&&r.status()>=400)mis(naam+': bestand ontbreekt '+r.url().slice(url.length));});
   p.on('pageerror',e=>err.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load|net::/.test(m.text()))err.push(m.text());});
   await p.route(u=>!u.href.startsWith(url),r=>{const u=r.request().url();verkeer.add(new URL(u).hostname);
    if(/programma\.rss/.test(u))return r.fulfill({body:PROG,contentType:'text/xml',headers:{'access-control-allow-origin':'*'}});

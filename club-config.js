@@ -13,7 +13,7 @@ const C=window.CLUB={
   {id:'/accommodatie/sporthallen/sportcomplex-amerena',naam:'Amerena',herken:/amerena/i},
   {id:'/accommodatie/sporthallen/nieuwland',naam:'Nieuwland',herken:/nieuwland/i}],
  // de drie vlakken van de banner op Home: links, midden, rechts (bestanden in img/). Leeg = de eigen tekening. De foto's komen van
- // avvkeistad.nl en mogen pas openbaar met akkoord van de club, de fotograaf en de teams.
+ // avvkeistad.nl en worden gebruikt met akkoord van de club.
  banner:[
   {src:'heren1.webp',alt:'Teamfoto van Heren 1',stand:'50% 40%'},
   {src:'dames1.webp',alt:'Teamfoto van Dames 1',stand:'50% 40%'},
