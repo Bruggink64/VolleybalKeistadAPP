@@ -1,0 +1,16 @@
+{
+  "name": "Keistad (proefversie)",
+  "short_name": "Keistad proef",
+  "description": "Proefversie, niet de officiële app van AVV Keistad. Wedstrijden, standen, historie, trainingen en oefeningen.",
+  "lang": "nl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#00072d",
+  "theme_color": "#D22229",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

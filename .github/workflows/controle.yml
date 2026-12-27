@@ -1,0 +1,21 @@
+# Controle bij elke wijziging: code geldig, bestanden aanwezig, geen resten van een andere club, app opent zonder fouten.
+name: Controle
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.48.2
+          npx playwright install chromium
+      - run: node tools/controle.cjs

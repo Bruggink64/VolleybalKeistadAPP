@@ -1,0 +1,207 @@
+// meer.js – tabblad Meer en de Privacyverklaring (1.54, december 2026).
+// Meer vervangt het menu achter het rondje rechtsboven. Twee kaarten:
+// - Weergave & meldingen: schakelaar Donker (thema, zie nl.js) en alle meldingen-schakelaars
+// - Club & App: Suggestie insturen, Clubbeheer (alleen beheerder, met aantal open punten), Teambeheer (trainers),
+//   Rondleiding, Hulp, Privacyverklaring, versie + Wat is nieuw, Inloggen/uitloggen
+// setView('meer') en setView('privacy') (app.js) roepen meerView/privacyView aan. Link naar de privacyverklaring: #privacy.
+//
+// ---------- Meldingen toevoegen vanuit een ander script ----------
+// window.vvwMeer bestaat al zodra nl.js geladen is (vroeg), dus de laadvolgorde maakt niet uit:
+//
+//   (window.vvwMeer=window.vvwMeer||{meldingen:[]}).meldingen.push({
+//     id:'rijwas',                                   // uniek, geen spaties
+//     titel:'Rij- & wasbeurt',                       // vetgedrukte regel
+//     uitleg:'Melding bij eigen beurt of ruilverzoek', // tekst eronder; mag ook een functie zijn die tekst geeft
+//     aan:()=>true,                                  // staat hij nu aan? (snel, zonder internet)
+//     zet:async aan=>{...},                          // aan- of uitzetten; mag een Promise geven. Een fout met .melding toont die tekst
+//     zichtbaar:()=>true,                            // optioneel: false = niet tonen (bijv. alleen ouders)
+//     kan:()=>true                                   // optioneel: false = schakelaar grijs (bijv. browser kan geen meldingen)
+//   });
+//   window.vvwMeer.ververs&&window.vvwMeer.ververs(); // na een verandering van buitenaf (de pagina tekent opnieuw als hij open is)
+//
+// De volgorde op de pagina is de volgorde van push. Tekst: Nederlands, B1, geen HTML (wordt veilig ingevoegd).
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>window.VVW&&VVW.esc?VVW.esc(s):String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k){try{return localStorage.getItem(k);}catch(e){return null;}}};
+const melding=t=>{try{if(typeof window.toast==='function')window.toast(t);}catch(e){}};
+const naar=v=>{if(typeof window.setView==='function')window.setView(v);scrollTo(0,0);};
+const isTrainer=()=>{if(LS.get('vvw.rol')!=='trainer')return false;try{const a=JSON.parse(LS.get('vvw.teams.toegewezen')||'[]');return Array.isArray(a)&&a.length>0;}catch(e){return false;}};
+const isBeheerder=()=>LS.get('sgAdmin')==='1'||LS.get('vvw.rol')==='beheerder';
+
+// ---------- register voor meldingen ----------
+const M=window.vvwMeer=window.vvwMeer||{meldingen:[]};
+if(!Array.isArray(M.meldingen))M.meldingen=[];
+const bezig=new Set();
+function ververs(){if(open())teken();}
+M.ververs=ververs;
+// push op de lijst tekent de pagina meteen opnieuw (als hij open is)
+M.meldingen.push=function(){const r=Array.prototype.push.apply(this,arguments);ververs();return r;};
+
+// ---------- ingebouwde melding: wedstrijd de dag vooraf (push.js, dezelfde als bij Mijn team) ----------
+// welk team? je eigen team bij Mijn (speler/ouder), anders je eerste team als trainer, anders je team op Home
+function mijnTeam(){
+ const t=LS.get('vvw.spelerteam');if(t)return t;
+ try{const a=JSON.parse(LS.get('vvw.teams.toegewezen')||'[]');if(Array.isArray(a)&&a[0])return String(a[0]);}catch(e){}
+ try{const h=JSON.parse(LS.get('vvw_home_team')||'""');if(typeof h==='string'&&h)return h;}catch(e){}
+ return '';
+}
+const P=()=>window.vvwPush;
+M.meldingen.unshift({
+ id:'wedstrijd',titel:'Wedstrijd dag vooraf',
+ zichtbaar:()=>!!P()&&P().kan()!=='uit',
+ aan:()=>!!P()&&P().wedTeams().length>0,
+ kan:()=>!!P()&&P().kan()==='ok',
+ uitleg:()=>{const k=P()?P().kan():'nee',aan=P()?P().wedTeams():[];
+  if(k==='ios-beginscherm')return 'Op een iPhone kan dit alleen als de app op je beginscherm staat (Safari: Deel, Zet op beginscherm).';
+  if(k==='nee')return 'Deze browser kan geen meldingen ontvangen. Probeer Chrome op Android of zet de app op je beginscherm.';
+  if(k==='geblokkeerd')return 'Meldingen staan uit voor deze app. Zet ze aan in de instellingen van je telefoon.';
+  if(aan.length)return 'Aan voor '+aan.join(', ')+'. De avond ervoor, met tijd en zaal.';
+  const t=mijneTeams();
+  return t.length?'De avond voor een wedstrijd van '+t.join(', ')+' een melding met tijd en zaal.':'Kies eerst je team bij Mijn. Daarna krijg je de avond ervoor een melding.';},
+ zet:async aan=>{const p=P();if(!p)return;
+  if(!aan){await p.uit();melding('Melding de dag vooraf staat uit');return;}
+  const t=mijneTeams();if(!t.length){naar('mijn');melding('Kies eerst je team bij Mijn');return;}
+  await zetPush(()=>p.aan(t));
+  melding('Melding staat aan: de avond voor elke wedstrijd van '+t.join(', '));}
+});
+M.meldingen.splice(M.meldingen.length,0,{
+ id:'nieuws',titel:'Clubnieuws op maandag',uitleg:'Eén berichtje per week over het weekend, alleen als er gespeeld is.',
+ zichtbaar:()=>!!P()&&P().kan()!=='uit',aan:()=>!!P()&&P().nieuwsAan(),kan:()=>!!P()&&P().kan()==='ok',
+ zet:async aan=>{await zetPush(()=>P().zetNieuws(aan));melding('Clubnieuws op maandag staat '+(aan?'aan':'uit'));}
+});
+// alle teams waar je bij hoort (rooster.js), anders het ene team van hierboven
+function mijneTeams(){let L=[];try{L=window.vvwRooster?vvwRooster.mijnTeams():[];}catch(e){}if(L.length)return L.slice(0,5);const t=mijnTeam();return t?[t]:[];}
+async function zetPush(f){try{await f();}catch(e){const c=e&&e.code,x=new Error('push');
+ x.melding=c==='geblokkeerd'?'Meldingen zijn geweigerd. Zet ze aan in de instellingen van je telefoon.':c==='ios-beginscherm'?'Zet de app eerst op je beginscherm (Deel > Zet op beginscherm)':e&&e.status===401?'Log eerst in':c==='vol'?'Je volgt al vijf teams, meer past er niet bij.':'Dat lukte niet. Controleer je internet en probeer het opnieuw.';throw x;}}
+// dezelfde schakelaars als bij Teambeheer en Clubbeheer, zodat alle meldingen op één plek staan
+M.meldingen.splice(1,0,...[['pushtrainer','Aanmeldingen voor je team','Melding als een speler of ouder op jouw akkoord wacht.',isTrainer],
+ ['pushbeheer','Clubbeheer','Melding bij een nieuwe suggestie, aanmelding, trainer-verzoek, nieuw account of klaar voorstel.',isBeheerder]].map(([c,titel,uitleg,wie])=>({
+ id:c,titel,uitleg,zichtbaar:()=>wie()&&!!P()&&P().kan()!=='uit',aan:()=>!!P()&&P().apparaatStaatAan(c),kan:()=>!!P()&&P().kan()==='ok',
+ zet:async aan=>{await zetPush(()=>aan?P().apparaatAan(c):P().apparaatUit(c));melding(titel+(aan?' staat aan':' staat uit'));}})));
+
+// ---------- ontvangen meldingen (push.js inbox) en het getal op de knop Meer ----------
+const wanneer=t=>{const d=new Date(t),n=new Date(),u=d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?'Vandaag '+u:d.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})+' '+u;};
+const KORT=2;let alles=false; // de lijst toont de nieuwste 2; de knop eronder klapt de rest uit
+function inboxHtml(){
+ const L=P()&&P().inbox?P().inbox():[];if(!L.length)return '';
+ return '<section class="nl-mkaart" aria-labelledby="nlMeerO"><h2 id="nlMeerO">Ontvangen meldingen</h2>'
+  +(alles?L:L.slice(0,KORT)).map((x,i)=>rij(x.titel,(x.tekst?x.tekst+' · ':'')+wanneer(x.t),(x.g&&!vers.has(x.i)?'':'<span class="nl-mbadge">nieuw</span>')+(/#/.test(x.url||'')?'<button type="button" class="nl-mk" data-a="open" data-i="'+i+'">Open</button>':''))).join('')+meerKnop(L)+'</section>';
+}
+function meerKnop(L){
+ const rest=L.slice(KORT);if(!rest.length)return '';
+ const n=alles?0:rest.filter(x=>!x.g||vers.has(x.i)).length;
+ return '<div class="nl-mr nl-malles"><button type="button" class="nl-mk" data-a="alles" aria-expanded="'+alles+'">'+(alles?'Minder tonen':'Toon alle '+L.length+' meldingen')+'</button>'+(n?'<span class="nl-mbadge">nog '+n+' nieuw</span>':'')+'</div>';
+}
+const vers=new Set(); // net gelezen: blijft "nieuw" heten zolang je op de pagina bent
+function teller(){
+ const b=$('t_meer');if(!b)return;const n=P()&&P().ongelezen?P().ongelezen():0;let e=b.querySelector('.nl-tel');
+ if(!n){if(e)e.remove();return;}
+ if(!e){e=document.createElement('i');e.className='nl-tel';b.appendChild(e);}
+ e.textContent=n>9?'9+':n;e.setAttribute('aria-label',n+(n===1?' ongelezen melding':' ongelezen meldingen'));
+}
+function lijstGezien(){if(document.hidden||!open()||!P()||!P().ongelezen||!P().ongelezen())return;P().inbox().forEach(x=>{if(!x.g)vers.add(x.i);});P().gelezen();}
+
+// ---------- tekenen ----------
+const open=()=>{const v=$('v_meer');return !!v&&v.style.display!=='none';};
+const tekst=x=>{try{return typeof x==='function'?x():(x||'');}catch(e){return '';}};
+const isDonker=()=>{const t=LS.get('vvw.thema');if(t==='light')return false;if(t==='auto')return !(window.matchMedia&&matchMedia('(prefers-color-scheme:light)').matches);return true;};
+const schakel=(id,titel,aan,uit)=>'<button type="button" class="nl-sw" role="switch" data-sw="'+esc(id)+'" aria-checked="'+(!!aan)+'" aria-label="'+esc(titel)+'"'+(uit?' disabled':'')+'><span aria-hidden="true"></span></button>';
+const rij=(titel,uitleg,rechts,extra)=>'<div class="nl-mr'+(extra?' '+extra:'')+'"><div class="nl-mt"><b>'+esc(titel)+'</b>'+(uitleg?'<small>'+esc(uitleg)+'</small>':'')+'</div>'+(rechts||'')+'</div>';
+const knop=(a,t,geel)=>'<button type="button" class="nl-mk'+(geel?' geel':'')+'" data-a="'+a+'">'+t+'</button>';
+const HULP=[
+ ['Waar maak ik een training?','Tik onderin op Trainen. Kies bovenin Mini’s of Jeugd & Sen en tik op Nieuwe training. Bewaarde trainingen staan bij Mijn.'],
+ ['Waar staan de rotaties en de aanval?','Bij Trainen onder Tactiek: 5-1 rotaties, Verdediging, Aanval en Goed/fout (twee animaties naast elkaar).'],
+ ['Ik zie geen trainingen','In deze proefversie staan ze altijd bij Trainen en Mijn. Inloggen als trainer kan nog niet.'],
+ ['Werkt de app zonder internet?','Ja, nadat je hem één keer hebt geopend. Zet hem op je beginscherm, dan opent hij als een gewone app.'],
+ ['Iets werkt niet of je hebt een idee?','Stuur het in via Suggestie insturen hierboven. We kijken er altijd naar.']];
+function teken(){
+ const v=$('v_meer');if(!v)return;
+ const lijst=M.meldingen.filter(m=>{if(!m||!m.id)return false;if(!m.zichtbaar)return true;try{return m.zichtbaar()!==false;}catch(e){return false;}});
+ let h='<div class="nl-meer">'+inboxHtml();
+ // eerst: meldingen in één tik, een gekopieerde uitnodiging en alles wat de app kan (alles.js)
+ if(window.vvwAlles)h+=vvwAlles.plakKaart()+vvwAlles.kaart(true)+vvwAlles.html();
+ // kaart 1: weergave en meldingen
+ h+='<section class="nl-mkaart" aria-labelledby="nlMeerW"><h2 id="nlMeerW">Weergave &amp; meldingen</h2>'
+  +rij('Donker','Zaalvriendelijk. Uit is licht. Rechtsboven kun je ook Automatisch kiezen.',schakel('thema','Donker',isDonker()));
+ lijst.forEach(m=>{let aan=false,kan=true;try{aan=!!m.aan();}catch(e){}try{if(m.kan)kan=m.kan()!==false;}catch(e){}
+  h+=rij(tekst(m.titel),tekst(m.uitleg),schakel(m.id,tekst(m.titel),aan,!kan||bezig.has(m.id)));});
+ h+='</section>';
+ // kaart 2: club en app
+ const acc=window.vvwAcc,inl=!!(acc&&acc.aan&&acc.aan()),Vs=window.vvwAppVersie&&vvwAppVersie(),n=window.vvwBeheerOpen;
+ h+='<section class="nl-mkaart" aria-labelledby="nlMeerC"><h2 id="nlMeerC">Club &amp; App</h2>'
+  +rij('Suggestie insturen','Idee voor een oefening of iets dat beter kan?',knop('idee','Stuur in'));
+ if(isBeheerder())h+=rij('Clubbeheer (TC)','Suggesties, mensen, teams en oefeningen van de club goedkeuren.',(n>0?'<span class="nl-mbadge">'+n+' open</span>':'')+knop('beheer','Open'));
+ if(isTrainer())h+=rij('Teambeheer','Spelers akkoord geven en trainers uitnodigen voor je team.',knop('team','Open'));
+ h+=rij('Rondleiding','Een rondleiding door alles wat de app kan, passend bij jouw rol.',knop('tour','Start'))
+  +'<details class="nl-mr nl-hulp"><summary><span class="nl-mt"><b>Hulp</b><small>Antwoord op de meest gestelde vragen.</small></span></summary>'
+  +HULP.map(([q,a])=>'<p><b>'+esc(q)+'</b><br>'+esc(a)+'</p>').join('')+'</details>'
+  +rij('Privacyverklaring','Welke gegevens de app bewaart en wie ze ziet.',knop('privacy','Lees'))
+  +rij('Keistad, proefversie','Versie '+(Vs&&Vs.versie?Vs.versie:'onbekend'),knop('nieuw','Wat is nieuw'))
+  +(CLUB.online?'':rij('Beheer','Voor de beheerders. Werkt zodra er een eigen database is.',knop('beheer','Open')))
+  +rij(inl?'Account':'Inloggen',inl?'Ingelogd'+(acc.voornaam&&acc.voornaam()?' als '+acc.voornaam():'')+'. Hier log je ook uit.':'Log in of maak een account. Nodig voor je team en om trainingen te bewaren op al je apparaten.',knop('acc',inl?'Account':'Inloggen',!inl))
+  +'</section></div>';
+ v.innerHTML=h;
+}
+// klikken (één luisteraar op de pagina)
+function klik(e){
+ const s=e.target.closest('[data-sw]');
+ if(s){if(s.disabled)return;const id=s.dataset.sw,nu=s.getAttribute('aria-checked')!=='true';
+  if(id==='thema'){const t=nu?'dark':'light',f=()=>{if(window.vvwMenu&&vvwMenu.zetThema)vvwMenu.zetThema(t);teken();};
+   if(window.vvwWissel)vvwWissel(f,e.clientX,e.clientY);else f();return;}
+  const m=M.meldingen.find(x=>x&&x.id===id);if(!m||typeof m.zet!=='function')return;
+  bezig.add(id);s.setAttribute('aria-checked',String(nu));s.disabled=true;
+  Promise.resolve().then(()=>m.zet(nu)).catch(err=>{melding(err&&err.melding||'Dat lukte niet. Probeer het opnieuw.');}).then(()=>{bezig.delete(id);ververs();});
+  return;}
+ const al=e.target.closest('[data-al^="a:"]'),a=e.target.closest('[data-a]')||al;if(!a)return;const w=al?al.dataset.al.slice(2):a.dataset.a;
+ if(w==='idee'){const g=[...document.querySelectorAll('header .sugg')].find(b=>/idee/i.test(b.textContent));if(g)g.click();else melding('Even geduld, de app is nog aan het laden');}
+ else if(w==='beheer'){if(window.vvwBeheer)vvwBeheer();}
+ else if(w==='team'){if(window.vvwTeamBeheer)vvwTeamBeheer();}
+ else if(w==='tour'){if(window.vvwRondleiding)vvwRondleiding();}
+ else if(w==='privacy')naar('privacy');
+ else if(w==='toto')naar('toto');
+ else if(w==='historie')naar('historie');
+ else if(w==='clubtv')clubTv(true);
+ else if(w==='open'){const x=P().inbox()[+a.dataset.i];if(x){const u=new URL(x.url,document.baseURI);if(u.origin===location.origin){if(location.hash===u.hash)history.replaceState(null,'',location.pathname+location.search);location.hash=u.hash;}}}
+ else if(w==='alles'){alles=!alles;teken();const k=$('v_meer').querySelector('[data-a="alles"]');if(k){k.focus({preventScroll:true});if(!alles)k.scrollIntoView({block:'nearest'});}}
+ else if(w==='nieuw'){if(window.vvwWatNieuw)vvwWatNieuw();}
+ else if(w==='acc'){if(window.vvwAcc&&vvwAcc.dlg)vvwAcc.dlg();}
+ else if(w==='terug')naar('meer');
+ else if(w==='idee2'){const g=[...document.querySelectorAll('header .sugg')].find(b=>/idee/i.test(b.textContent));if(g)g.click();}
+}
+['v_meer','v_privacy'].forEach(id=>{const v=$(id);if(v)v.addEventListener('click',klik);});
+window.meerView=on=>{if(on){lijstGezien();teken();}else{vers.clear();alles=false;}};
+window.addEventListener('vvwmeldingen',()=>{lijstGezien();teller();ververs();});teller();
+// opnieuw tekenen als er iets verandert dat op de pagina staat
+['vvwthema','vvwbeheeropen','vvwversie','storage'].forEach(n=>window.addEventListener(n,ververs));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ververs();});
+
+// ---------- Privacyverklaring ----------
+// Tekst van de proefversie: er is nog geen database. Komt er een eigen Firebase-project, schrijf dan EERST een volledige verklaring
+// (welke gegevens, waar ze staan, wie ze ziet, hoe lang) samen met de club, en zet daarna pas CLUB.fb in club-config.js aan.
+const PRIV=[
+ ['Welke gegevens?','<p>Geen. Deze proefversie heeft nog geen database en je kunt nog niet inloggen. We verzamelen geen namen, e-mailadressen of statistieken.</p>'],
+ ['Wat blijft op je apparaat?','<p>Trainingen, eigen oefeningen, je favoriete teams, je beste score bij Net-duik en je keuzes (zoals licht of donker). Dat staat alleen in deze browser. Wis je de websitegegevens, dan is het weg.</p>'],
+ ['Andere diensten','<ul><li>Programma, uitslagen en standen komen rechtstreeks van de Nevobo.</li><li>Lettertypen komen van Google en de 3D-tekeningen van jsDelivr. Het kaartje op de wedstrijdpagina komt van OpenStreetMap.</li><li>De app staat op GitHub Pages.</li></ul><p>Die diensten zien, zoals bij elke website, je internetadres en je browser.</p>'],
+ ['Cookies','<p>De app gebruikt geen cookies om je te volgen en er staat geen reclame in.</p>']];
+function privTeken(){
+ const v=$('v_privacy');if(!v||v.dataset.ok)return;v.dataset.ok='1';
+ v.innerHTML='<div class="nl-meer nl-priv"><button type="button" class="nl-mterug" data-a="terug">&larr; Meer</button>'
+  +'<section class="nl-mkaart"><h2>Privacyverklaring</h2><p class="nl-plead">Dit is een proefversie en niet de officiële app van AVV Keistad.</p>'
+  +PRIV.map(([k,t])=>'<h3>'+k+'</h3>'+t).join('')
+  +(CLUB.online?'<div class="nl-pknop">'+knop('idee2','Vraag of verzoek insturen',true)+'</div>':'')
+  +'<p class="nl-pdat">Bijgewerkt op 27 december 2026.</p></section></div>';
+}
+window.privacyView=on=>{if(on)privTeken();};
+// link naar de privacyverklaring, Meer of Clubhistorie: #privacy, #meer, #historie
+function vanLink(){const h=location.hash;if(h!=='#privacy'&&h!=='#meer'&&h!=='#historie')return;
+ history.replaceState(null,'',location.pathname+location.search);naar(h.slice(1));}
+window.addEventListener('hashchange',vanLink);setTimeout(vanLink,0);
+// clubscherm voor de kantine-tv (clubtv.js, laadt pas als het nodig is). #clubscherm blijft in het adres staan: na herladen of
+// opnieuw aanzetten van de tv start het scherm dan vanzelf weer
+function clubTv(groot){VVW.laad('tv').then(()=>window.vvwClubscherm.open(groot)).catch(()=>{});}
+const tvLink=()=>{if(location.hash==='#clubscherm')clubTv(false);};
+window.addEventListener('hashchange',tvLink);setTimeout(tvLink,0);
+if(open())teken();
+})();
