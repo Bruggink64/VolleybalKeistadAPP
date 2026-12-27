@@ -311,7 +311,7 @@ async function mijnControle(){
    if(st==='verwerkt'){meldingen.push('Je suggestie'+titel+' is live in de app. Bedankt!');wijzig=true;continue;}
    if(st==='live'&&it.z!=='live'){meldingen.push('Je suggestie'+titel+' wordt nu live gezet.');it.z='live';wijzig=true;}
    else if(st==='aanpassen'&&it.z!=='aanpassen'&&it.z!=='live'){it.z='aanpassen';wijzig=true;}
-   else if(st==='goedgekeurd'&&!it.z){meldingen.push('Je suggestie'+titel+' is goedgekeurd. Claude werkt hem uit.');it.z='goedgekeurd';wijzig=true;}
+   else if(st==='goedgekeurd'&&!it.z){meldingen.push('Je suggestie'+titel+' is goedgekeurd.');it.z='goedgekeurd';wijzig=true;}
    rest.push(it);
   }
   if(wijzig)mijnBewaar(rest);
@@ -499,14 +499,14 @@ const ftToe=t=>Object.keys(t).sort((a,b)=>t[b]-t[a]).map(k=>(FTOE[k]||k)+' ('+t[
 const ftScherm=s=>s?(FSCH[s]||s):'onbekend';
 function foutHtml(){
  const V=window.vvwAppVersie&&vvwAppVersie(),nu=V&&V.versie,G=foutGroepen();
- return '<h1 class="bhh1">Foutmeldingen</h1><p class="sgsub">Fouten die de app zelf meldt, zonder naam of account. Elk toestel telt per fout hooguit één keer per dag mee. Met Laat oplossen gaat een fout naar Claude, die hem uitzoekt en de oplossing live zet. Opgelost? Verwijder de melding: komt de fout terug, dan staat hij hier opnieuw. Na 90 dagen zonder herhaling verdwijnt hij vanzelf.</p>'
+ return '<h1 class="bhh1">Foutmeldingen</h1><p class="sgsub">Fouten die de app zelf meldt, zonder naam of account. Elk toestel telt per fout hooguit één keer per dag mee. Met Laat oplossen komt een fout op de lijst om op te lossen. Opgelost? Verwijder de melding: komt de fout terug, dan staat hij hier opnieuw. Na 90 dagen zonder herhaling verdwijnt hij vanzelf.</p>'
   +(ftFout?'<p class="err">'+esc(ftFout)+'</p>':'')
   +(G.length?G.map(g=>'<div class="sgi" data-ft="'+esc(g.k)+'"><h3 style="overflow-wrap:anywhere">'+esc(g.fout)+(g.nieuw?'<span class="pill nieuw">Nieuw</span>':'')+'</h3>'
     +'<p class="m">'+ftKeer(g.n)+' · laatst '+esc(when(g.laatst))+(nu&&!g.L.some(f=>f.versie===nu)?' · niet gezien in de nieuwste versie ('+esc(nu)+')':'')+'</p>'
     +'<p class="t">'+esc(ftToe(g.t))+'</p>'
     +'<details><summary>Versies en plek in de code</summary><ul>'+g.L.map(f=>'<li>Versie '+esc(f.versie==='0'?'onbekend':f.versie)+': '+ftKeer(f.n)+', '+esc(ftPlek(f.plek))+'. Laatst op scherm '+esc(ftScherm(f.scherm))+', '+esc(f.browser)+'.</li>').join('')+'</ul></details>'
     +ftStand(g)
-    +'<div class="sgr">'+(BEZIG.includes((ftSug(g)||{}).status)?'':'<button type="button" class="sgo" data-fo title="Claude zoekt de oorzaak en zet de oplossing live">Laat oplossen</button>')+'<button type="button" data-fk>Kopiëren</button><button type="button" data-fw>Verwijderen</button></div></div>').join('')
+    +'<div class="sgr">'+(BEZIG.includes((ftSug(g)||{}).status)?'':'<button type="button" class="sgo" data-fo title="Zet de fout op de lijst om op te lossen">Laat oplossen</button>')+'<button type="button" data-fk>Kopiëren</button><button type="button" data-fw>Verwijderen</button></div></div>').join('')
    :(ftFout?'':'<p class="sgsub">Geen fouten gemeld.</p>'));
 }
 // Laat oplossen: de fout gaat als goedgekeurde suggestie (soort Foutmelding) naar Claude, langs dezelfde weg als andere suggesties.
@@ -517,7 +517,7 @@ const ftSug=g=>items.filter(i=>i.soort===FTSOORT&&i.status!=='nieuw'&&i.status!=
 function ftStand(g){const i=ftSug(g),p=i&&PR[i.id];if(!i)return '';
  const nr=p?' (<a href="'+esc(p.url)+'" target="_blank" rel="noopener">PR #'+p.number+'</a>)':'';
  if(i.status==='verwerkt')return '<div class="sgx"><b>Opgelost'+nr+'</b><p>'+esc((p&&p.tekst)||'De oplossing staat live.')+'</p></div>';
- return '<div class="sgx"><b>Doorgegeven aan Claude'+nr+'</b><p>'+(p&&p.open?'De oplossing wordt gecontroleerd en live gezet.':'Claude zoekt de oorzaak en lost de fout op. Hij kijkt elk uur.')+'</p></div>';}
+ return '<div class="sgx"><b>Op de lijst'+nr+'</b><p>'+(p&&p.open?'De oplossing staat klaar.':'De fout staat op de lijst om op te lossen.')+'</p></div>';}
 async function foutLaatOplossen(g){
  let it=ftHalf.get(g.k);
  if(!it){
@@ -537,7 +537,7 @@ function foutKoppel(d){
  d.querySelectorAll('[data-ft]').forEach(k=>{const g=foutGroepen().find(x=>x.k===k.dataset.ft);if(!g)return;
   k.querySelector('[data-fk]').onclick=async()=>{try{await navigator.clipboard.writeText(foutTekst(g));msg('Gekopieerd');}catch(e){msg('Kopiëren lukte niet');}};
   const o=k.querySelector('[data-fo]');if(o)o.onclick=async()=>{o.disabled=true;o.textContent='Bezig\u2026';
-   try{await foutLaatOplossen(g);msg('Doorgegeven aan Claude');}
+   try{await foutLaatOplossen(g);msg('Op de lijst gezet');}
    catch(e){msg(e.status===403&&!ftHalf.has(g.k)?'Je kunt één fout per minuut doorgeven. Probeer het zo nog eens.':'Doorgeven lukte niet. Probeer het zo nog eens.');}
    const sc=dlg.scrollTop;draw();dlg.scrollTop=sc;badge();};
   const w=k.querySelector('[data-fw]');w.onclick=async()=>{if(!await sure(w))return;w.disabled=true;
@@ -599,17 +599,17 @@ function login(err){
 function when(t){const d=new Date(t);return isNaN(d)?'':d.toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}
 const inTab=(i,t)=>t==='alles'||(t==='bezig'?BEZIG.includes(i.status):i.status===t);
 function stand(i){const p=PR[i.id];
- if(i.status==='goedgekeurd')return p&&p.open?'Voorstel klaar':'Wordt uitgewerkt';
+ if(i.status==='goedgekeurd')return p&&p.open?'Voorstel klaar':'Goedgekeurd';
  if(i.status==='aanpassen')return p&&p.open&&i.opmerking&&p.body.includes(i.opmerking.slice(0,60))?'Voorstel bijgewerkt':'Aanpassing gevraagd';
  return ST[i.status]||i.status;}
 function kader(i){const p=PR[i.id],a=AP[i.id];
  if(p&&p.merged)return '<div class="sgx"><b>Aanpassing (live)</b><p>'+esc(p.tekst||'Zie PR #'+p.number)+'</p><small>'+esc(when(p.datum))+' · <a href="'+esc(p.url)+'" target="_blank" rel="noopener">PR #'+p.number+'</a></small></div>';
  if(a)return '<div class="sgx"><b>Aanpassing (live)</b><p>'+esc(a.tekst)+'</p><small>'+esc([a.datum,a.pr?'PR #'+a.pr:''].filter(Boolean).join(' · '))+'</small></div>';
  if(!BEZIG.includes(i.status))return '';
- if(!p||!p.open)return '<div class="sgx"><b>Wordt uitgewerkt</b><p>Claude maakt hier een voorstel voor. Binnen het uur staat het hier, met een proefversie om te bekijken.</p></div>';
+ if(!p||!p.open)return '<div class="sgx"><b>Goedgekeurd</b><p>In deze proefversie gaat uitwerken niet vanzelf. Yannick geeft het idee door; is er een voorstel, dan staat het hier.</p></div>';
  let h='<div class="sgx"><b>Voorstel</b><p>'+esc(p.tekst||'Zie de beschrijving van PR #'+p.number)+'</p>'
   +'<p><button type="button" class="sgo" data-a="prev">Bekijk voorstel</button> <small>(proefversie in de app, nog niet live)</small></p>';
- if(i.status==='live')h+='<p><small>Je hebt op Live zetten gedrukt. Wordt binnen een uur verwerkt.</small></p>';
+ if(i.status==='live')h+='<p><small>Je hebt op Live zetten gedrukt. In deze proefversie zet Yannick het met de hand live.</small></p>';
  else if(i.status==='aanpassen')h+='<p><small>Jouw aanpassing: '+esc(i.opmerking)+'</small></p>';
  return h+'</div>';}
 // teams van een trainer: chips met een kruisje, en een keuzelijst om er een team bij te zetten
@@ -857,7 +857,7 @@ function draw(){
  const n=s=>items.filter(i=>inTab(i,s)).length;
  const rows=items.filter(i=>inTab(i,sf));
  const act=i=>{if(RES)return '';const b=[],p=PR[i.id],vs=BEZIG.includes(i.status)&&p&&p.open;
-  if(i.status==='nieuw'||i.status==='afgewezen')b.push('<button type="button" class="sgo" data-a="goedgekeurd" title="Claude werkt de suggestie uit tot een voorstel">Goedkeuren</button>');
+  if(i.status==='nieuw'||i.status==='afgewezen')b.push('<button type="button" class="sgo" data-a="goedgekeurd" title="Goedkeuren om uit te werken">Goedkeuren</button>');
   if(vs&&i.status!=='live')b.push('<button type="button" class="sgo" data-a="live">Live zetten</button><button type="button" data-a="opm">Aanpassing doorgeven</button>');
   if(i.status!=='afgewezen'&&i.status!=='verwerkt')b.push('<button type="button" data-a="afgewezen">Afwijzen</button>');
   if(i.status!=='nieuw')b.push('<button type="button" data-a="nieuw">Terug naar nieuw</button>');
@@ -1033,7 +1033,7 @@ function draw(){
    else if(o){await setFields(id,o,om+'aanpassing doorgegeven');Object.assign(it,o);}
    else{await setStatus(id,a,om+ST[a].toLowerCase());it.status=a;}
    const sc=d.scrollTop;draw();d.scrollTop=sc;
-   msg(a==='weg'?'Verwijderd':o?'Aanpassing doorgegeven aan Claude':a==='live'?'Wordt binnen een uur verwerkt':a==='goedgekeurd'?'Claude werkt het uit tot een voorstel':'Op '+ST[a].toLowerCase()+' gezet');}
+   msg(a==='weg'?'Verwijderd':o?'Aanpassing opgeslagen':a==='live'?'Staat klaar om live te zetten':a==='goedgekeurd'?'Goedgekeurd':'Op '+ST[a].toLowerCase()+' gezet');}
   catch(e){b.disabled=false;if(e.status===401||e.status===403){login('Log opnieuw in.');}else msg('Opslaan lukte niet');}
  });
 }

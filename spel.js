@@ -431,14 +431,15 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&bezig&&spe
 // waar speel ik (knop op Home en "Alles in de app")? Trainer van een gedeeld team, of speler/ouder met akkoord; anders null.
 // Heb je meer teams, dan het team dat je bij Mijn het laatst koos.
 function plek(){
- if(!CLUB.online)return {proef:true}; // proefversie zonder accounts: iedereen mag spelen, de beste score blijft op dit apparaat
+ const los=!CLUB.online||CLUB.vrij?{proef:true}:null; // proefversie: ook zonder team mag je spelen, de beste score blijft dan op dit apparaat
+ if(!CLUB.online)return los;
  try{
-  if(!window.vvwAcc||!vvwAcc.aan())return null;
+  if(!window.vvwAcc||!vvwAcc.aan())return los;
   const LL=window.vvwLeerlijn,T=LL&&LL.mag&&LL.mag()?JSON.parse(localStorage.getItem('vvw.mijnteam')||'[]'):[],G=(Array.isArray(T)?T:[]).filter(x=>x&&x.gid&&typeof x.team==='string');
   if(G.length){const k=T[+(localStorage.getItem('vvw.mijnteam.keuze')||0)];return {team:(G.includes(k)?k:G[0]).team,rol:'tr'};}
   const S=SV(),A=((S&&S.mijnAanm&&S.mijnAanm())||[]).filter(a=>a&&a.status==='ok'&&a.team),n=localStorage.getItem('vvw.spelerteam'),a=A.find(x=>x.team===n)||A[0];
-  return a?{team:a.team,rol:'sp',ouder:a.rol==='ouder'}:null;
- }catch(e){return null;}
+  return a?{team:a.team,rol:'sp',ouder:a.rol==='ouder'}:los;
+ }catch(e){return los;}
 }
 // proefversie: het spel in een eigen venster, zonder team en ranglijst
 function proefSpel(){

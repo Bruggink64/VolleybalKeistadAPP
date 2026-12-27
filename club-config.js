@@ -1,6 +1,6 @@
 // club-config.js – alles wat bij de club hoort op één plek. Laadt als allereerste script (index.html), vóór alle andere.
-// Dit is een PROEFVERSIE voor AVV Keistad (Amersfoort). Er is nog geen eigen database: zolang fb leeg is, staan inloggen, Beheer,
-// ideeën sturen, meldingen en ranglijsten online uit. Programma, uitslagen en standen komen rechtstreeks van de Nevobo.
+// Dit is een PROEFVERSIE voor AVV Keistad (Amersfoort). De app heeft een eigen Firebase-project (fb). Maak je fb leeg, dan staan inloggen,
+// Beheer, ideeën sturen en ranglijsten online uit. Meldingen, app-mail en AI-hulp zijn niet ingesteld (vapid, mail, recaptcha leeg). Programma, uitslagen en standen komen rechtstreeks van de Nevobo.
 // Zet hier nooit een e-mailadres of een geheime sleutel neer: iedereen kan dit bestand lezen.
 (function(){
 'use strict';
@@ -20,7 +20,8 @@ const C=window.CLUB={
   {src:'jubileum.webp',alt:'Trui met 25 jaar AVV Keistad en de Lange Jan',stand:'40% 50%'}],
  bannerFoto:'Foto Heren 1: Melanie Barbie Fotografie. Andere foto\'s: avvkeistad.nl',
  // eigen Firebase-project (Projectinstellingen > Jouw apps). apiKey en projectId zijn openbaar; de regels in tools/firestore.rules beveiligen.
- fb:{apiKey:'',projectId:'',appId:'',recaptcha:''},
+ fb:{apiKey:'AIzaSyCp4aMTCnzXrM4hyyRj98Fsb_M3O5d97V0',projectId:'keistad-volleybalapp',appId:'1:185419155428:web:a18e84c762d132b43b29f1',recaptcha:''},
+ vrij:true,                            // proefversie: trainingen en Net-duik ook zonder inloggen. Op false: trainingen alleen voor trainers
  vapid:'',                             // openbare sleutel voor pushmeldingen
  mail:'',wekker:'',web3forms:'',       // eigen diensten voor mail en directe meldingen
  repo:'Bruggink64/VolleybalKeistadAPP',

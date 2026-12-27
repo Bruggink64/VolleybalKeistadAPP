@@ -12,19 +12,17 @@ Statische webapp zonder bouwstap: open `index.html` via een webserver, of zet Gi
 - Banner op Home: `CLUB.banner` in `club-config.js` met de bestanden in `img/`. De foto's komen van avvkeistad.nl (Heren 1: Melanie Barbie Fotografie). Gebruikt met akkoord van de club. Haal je een foto weg, dan verschijnt de eigen tekening.
 - Beeld: `tools/beeld/maak.cjs` maakt de pictogrammen, de bal en de tekeningen. Het clublogo staat in `tools/beeld/logo.png` en in de kop van `index.html`; het is van AVV Keistad en wordt gebruikt met akkoord van de club.
 
+## Database en Beheer
+
+De app gebruikt een eigen, gratis Firebase-project (`keistad-volleybalapp`, Spark-plan, Firestore in `europe-west4`). `CLUB.fb` in `club-config.js` bevat de openbare gegevens daarvan; de beveiliging zit in `tools/firestore.rules`. Maak je `fb` leeg, dan belt de app geen enkele database.
+
+- Er zijn twee beheerders met gelijke rechten. In `tools/firestore.rules` staan de plaatsaanduidingen `BEHEERDER_1` en `BEHEERDER_2`; de echte adressen staan alleen in de Firebase-console. **Zet de adressen nooit in deze repo.** Wijzig je de regels: plak het bestand in de console en vul daar de adressen weer in.
+- Inloggen kan met Google of met e-mail en wachtwoord (adres eerst bevestigen). Daarna werkt Beheer via Meer of `#beheer`.
+- `CLUB.vrij` in `club-config.js`: trainingen en Net-duik ook zonder inloggen. Op `false` zijn trainingen er alleen voor trainers.
+
 ## Wat nog niet werkt
 
-Zonder eigen Firebase-project staan inloggen, Beheer, ideeën sturen, meldingen, delen met een team en online ranglijsten uit. De app belt dan geen enkele database.
-
-## Beheer aanzetten (twee beheerders met gelijke rechten)
-
-1. Maak een **eigen** Firebase-project (gratis Spark-plan) met Firestore in `europe-west4`. Gebruik nooit een project van een andere app.
-2. Zet bij Authentication aan: Google, E-mail/wachtwoord en Anoniem. Voeg het webadres van de app toe aan de toegestane domeinen.
-3. Plak `tools/firestore.rules` in de console en vervang daar `BEHEERDER_1` en `BEHEERDER_2` door de twee e-mailadressen. **Zet de adressen nooit in deze repo.**
-4. Schrijf eerst een volledige privacyverklaring (`PRIV` in `meer.js`), samen met de club.
-5. Vul `fb` in `club-config.js`.
-
-Een beheerder zonder Google-account maakt een account met e-mail en wachtwoord en bevestigt het adres met de link in de mail. Daarna werkt `#beheer` op dezelfde manier.
+Meldingen op de telefoon, mail vanuit de app, de AI-hulp bij oefeningen, de teamranglijst van Net-duik en de punten van de Club-Toto (die hebben een eigen taak op een server nodig). Goedgekeurde ideeën worden met de hand opgepakt.
 
 ## Vóór echt gebruik
 

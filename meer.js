@@ -113,7 +113,7 @@ const knop=(a,t,geel)=>'<button type="button" class="nl-mk'+(geel?' geel':'')+'"
 const HULP=[
  ['Waar maak ik een training?','Tik onderin op Trainen. Kies bovenin Mini’s of Jeugd & Sen en tik op Nieuwe training. Bewaarde trainingen staan bij Mijn.'],
  ['Waar staan de rotaties en de aanval?','Bij Trainen onder Tactiek: 5-1 rotaties, Verdediging, Aanval en Goed/fout (twee animaties naast elkaar).'],
- ['Ik zie geen trainingen','In deze proefversie staan ze altijd bij Trainen en Mijn. Inloggen als trainer kan nog niet.'],
+ ['Ik zie geen trainingen','In deze proefversie staan ze altijd bij Trainen en Mijn, ook zonder inloggen.'],
  ['Werkt de app zonder internet?','Ja, nadat je hem één keer hebt geopend. Zet hem op je beginscherm, dan opent hij als een gewone app.'],
  ['Iets werkt niet of je hebt een idee?','Stuur het in via Suggestie insturen hierboven. We kijken er altijd naar.']];
 function teken(){
@@ -139,7 +139,7 @@ function teken(){
   +HULP.map(([q,a])=>'<p><b>'+esc(q)+'</b><br>'+esc(a)+'</p>').join('')+'</details>'
   +rij('Privacyverklaring','Welke gegevens de app bewaart en wie ze ziet.',knop('privacy','Lees'))
   +rij('Keistad, proefversie','Versie '+(Vs&&Vs.versie?Vs.versie:'onbekend'),knop('nieuw','Wat is nieuw'))
-  +(CLUB.online?'':rij('Beheer','Voor de beheerders. Werkt zodra er een eigen database is.',knop('beheer','Open')))
+  +rij('Beheer','Voor de beheerders van deze proefversie.',knop('beheer','Open'))
   +rij(inl?'Account':'Inloggen',inl?'Ingelogd'+(acc.voornaam&&acc.voornaam()?' als '+acc.voornaam():'')+'. Hier log je ook uit.':'Log in of maak een account. Nodig voor je team en om trainingen te bewaren op al je apparaten.',knop('acc',inl?'Account':'Inloggen',!inl))
   +'</section></div>';
  v.innerHTML=h;
@@ -178,13 +178,43 @@ window.addEventListener('vvwmeldingen',()=>{lijstGezien();teller();ververs();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)ververs();});
 
 // ---------- Privacyverklaring ----------
-// Tekst van de proefversie: er is nog geen database. Komt er een eigen Firebase-project, schrijf dan EERST een volledige verklaring
-// (welke gegevens, waar ze staan, wie ze ziet, hoe lang) samen met de club, en zet daarna pas CLUB.fb in club-config.js aan.
+// Korte tekst op B1-niveau. Bij een wijziging: datum onderaan bijwerken. Komt er een dienst bij (meldingen, app-mail, AI-hulp, reCAPTCHA)?
+// Zet die dan eerst hier in.
 const PRIV=[
- ['Welke gegevens?','<p>Geen. Deze proefversie heeft nog geen database en je kunt nog niet inloggen. We verzamelen geen namen, e-mailadressen of statistieken.</p>'],
- ['Wat blijft op je apparaat?','<p>Trainingen, eigen oefeningen, je favoriete teams, je beste score bij Net-duik en je keuzes (zoals licht of donker). Dat staat alleen in deze browser. Wis je de websitegegevens, dan is het weg.</p>'],
- ['Andere diensten','<ul><li>Programma, uitslagen en standen komen rechtstreeks van de Nevobo.</li><li>Lettertypen komen van Google en de 3D-tekeningen van jsDelivr. Het kaartje op de wedstrijdpagina komt van OpenStreetMap.</li><li>De app staat op GitHub Pages.</li></ul><p>Die diensten zien, zoals bij elke website, je internetadres en je browser.</p>'],
- ['Cookies','<p>De app gebruikt geen cookies om je te volgen en er staat geen reclame in.</p>']];
+ ['Welke gegevens?',
+  '<ul><li><b>Account:</b> je naam (of voornaam) en je e-mailadres, als je een account maakt.</li>'
+  +'<li><b>Team en rol:</b> bij welk team je hoort en of je trainer, speler of ouder bent. Bij een ouder ook de voornaam van het kind.</li>'
+  +'<li><b>Spelersgegevens:</b> rugnummer en positie, als de trainer die invult.</li>'
+  +'<li><b>Aanwezigheid:</b> of je er bent bij een training of wedstrijd, en bij een afmelding de reden.</li>'
+  +'<li><b>Meedoen:</b> complimenten, je stem op de speler van de wedstrijd, je voorspellingen in de Club-Toto, de thuis-challenge en je score bij Net-duik.</li>'
+  +'<li><b>Spelervolgkaarten:</b> notities van de trainer over hoe een speler groeit.</li>'
+  +'<li><b>Ideeën:</b> wat je instuurt, met je naam als je die invult.</li>'
+  +'<li><b>Fouten in de app:</b> loopt de app vast op een fout, dan meldt hij dat zelf: welke fout, welke versie, welk scherm en welk soort toestel en browser. Zonder je naam, account of team.</li>'
+  +'<li><b>Gebruik van de app:</b> we tellen per week hoe vaak elk scherm wordt geopend. Dat zijn alleen aantallen, zonder je naam, account, team of toestel.</li></ul>'
+  +'<p>Zonder account blijven je trainingen, favoriete teams en keuzes op je eigen apparaat. Voor een idee, een live stand, een foutmelding en de tellingen maakt de app op de achtergrond een anonieme code aan, tegen misbruik. Daar staat niets over jou in.</p>'],
+ ['Waar staan ze?',
+  '<p>In een eigen Google Firebase-project van deze proefversie. De gegevens van de app staan in een datacentrum in Nederland (europe-west4). Google beheert de inloggegevens (e-mailadres en versleuteld wachtwoord) en kan die ook buiten Europa verwerken. De verbinding is altijd versleuteld.</p>'],
+ ['Wie ziet wat?',
+  '<ul><li><b>Trainers</b> zien de spelers, aanwezigheid en spelervolgkaarten van hun eigen team.</li>'
+  +'<li><b>Spelers en ouders</b> zien hun eigen gegevens en wat de trainer met het team deelt.</li>'
+  +'<li><b>Teamgenoten</b> zien de voornamen van spelers die komen. Een afmelding en de reden zien alleen jij en je trainers. Een compliment zien alleen de gever en de ontvanger.</li>'
+  +'<li><b>Stemmen en thuis-challenge</b> ziet je team. Je voorspellingen in de Club-Toto zie je alleen zelf.</li>'
+  +'<li><b>Net-duik:</b> speel je met een account mee voor je team, dan ziet iedereen met een bevestigd account je voornaam, team, rol en beste score.</li>'
+  +'<li><b>De twee beheerders</b> van deze proefversie zien accounts, teams, ingestuurde ideeën en foutmeldingen, om rollen te geven en de app te verbeteren. Wat zij in Beheer wijzigen, staat met naam en tijd in een logboek dat alleen beheerders zien.</li>'
+  +'<li>Een goedgekeurd idee is openbaar te lezen zolang eraan gewerkt wordt, zonder je naam.</li>'
+  +'<li>Verder niemand. We verkopen niets en er staat geen reclame in de app.</li></ul>'],
+ ['Andere diensten',
+  '<ul><li>Programma, uitslagen en standen komen rechtstreeks van de Nevobo. Daarvoor sturen we geen gegevens van jou.</li>'
+  +'<li>Log je in met Google, dan geeft Google je naam en e-mailadres door. De mail om je adres te bevestigen of je wachtwoord te wijzigen stuurt Google Firebase.</li>'
+  +'<li>Lettertypen en de inlogmodule komen van Google en de 3D-tekeningen van jsDelivr. Het kaartje op de wedstrijdpagina komt van OpenStreetMap. De app staat op GitHub Pages. Die diensten zien, zoals bij elke website, je internetadres en je browser.</li></ul>'],
+ ['Hoe lang?',
+  '<ul><li>Je account: zolang je de app gebruikt. Stop je, dan halen we het op verzoek weg.</li>'
+  +'<li>Spelervolgkaarten: dit seizoen en het vorige seizoen.</li>'
+  +'<li>Logboek van het beheer en de tellingen: een jaar. Foutmeldingen: tot 90 dagen nadat de fout voor het laatst voorkwam.</li></ul>'],
+ ['Inzien of verwijderen',
+  '<p>Wil je weten wat er over jou of je kind bewaard is, of wil je iets laten weghalen? Vraag het aan de trainer (voor teamgegevens) of aan de beheerders, via Suggestie insturen.</p>'],
+ ['Cookies',
+  '<p>De app gebruikt geen cookies om je te volgen. Wel bewaart je apparaat je keuzes (zoals licht of donker), zodat de app ze onthoudt.</p>']];
 function privTeken(){
  const v=$('v_privacy');if(!v||v.dataset.ok)return;v.dataset.ok='1';
  v.innerHTML='<div class="nl-meer nl-priv"><button type="button" class="nl-mterug" data-a="terug">&larr; Meer</button>'

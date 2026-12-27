@@ -5,7 +5,8 @@
 (function(){
 'use strict';
 const esc=VVW.esc;let dlg=null,u=null,klaar=[],bezig=false;
-const knop=(soort,code,team,rol,cls)=>'<button type="button"'+(cls?' class="'+cls+'"':'')+' data-vmail="'+esc(soort)+'" data-c="'+esc(code)+'" data-t="'+esc(team||'')+'" data-r="'+esc(rol||soort)+'">Mailen</button>';
+// zonder eigen maildienst (CLUB.mail leeg) is er geen knop: de link delen kan altijd
+const knop=(soort,code,team,rol,cls)=>!CLUB.mail?'':'<button type="button"'+(cls?' class="'+cls+'"':'')+' data-vmail="'+esc(soort)+'" data-c="'+esc(code)+'" data-t="'+esc(team||'')+'" data-r="'+esc(rol||soort)+'">Mailen</button>';
 const FOUT={400:'Dat e-mailadres klopt niet.',401:'Je bent niet meer ingelogd. Log opnieuw in.',403:'Alleen een trainer van dit team kan deze uitnodiging mailen.',410:'Deze link werkt niet meer. Maak een nieuwe link.',
  429:'Deze uitnodiging is al naar dit adres gemaild, of je hebt vandaag het maximum bereikt.'};
 function teken(fout,waarde){

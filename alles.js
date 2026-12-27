@@ -35,7 +35,7 @@ function lijst(){
  L.push(['Tactiek',[['5-1 rotaties','Waar staat iedereen? In 2D en 3D.','rot'],['Verdediging','Blok en veld bij elke aanval.','def'],['Aanval','Onze aanvalscodes, met animatie.','aanval'],['Goed naast fout','Veelgemaakte fouten naast hoe het hoort.','gf']]]);
  L.push(['Club',[['Wedstrijden van de club','Programma, uitslagen en standen.','home'],inl()?['Club-Toto','Voorspel de uitslagen. Alleen voor de lol.','toto']:null,
   ['Clubhistorie','Eindstanden en kampioenen van eerdere seizoenen.','historie'],['Clubscherm voor de tv','Wedstrijden en standen op de tv in de kantine.','a:clubtv'],
-  window.vvwSpel&&vvwSpel.plek()?['Net-duik',CLUB.online?'Het volleybalspel, met een ranglijst van je team.':'Vlieg met de Keistad-bal door de netten.','spel']:null]]);
+  window.vvwSpel&&vvwSpel.plek()?['Net-duik',!vvwSpel.plek().proef?'Het volleybalspel, met een ranglijst van je team.':'Vlieg met de Keistad-bal door de netten.','spel']:null]]);
  if(!inl())L.push(['Met een account',[['Inloggen','Dan zie je ook je team, je trainingen en berichten van je trainer.','a:acc']]]);
  return L.map(([n,R])=>[n,R.filter(Boolean)]);
 }

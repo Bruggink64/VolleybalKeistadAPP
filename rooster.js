@@ -194,7 +194,7 @@ function weekHtml(team){
  return '<form class="rs-k rs-wk" data-r="wkf" novalidate><h3>Waar werken jullie deze week aan?</h3><p class="rs-mut">Kies er één, of typ zelf iets.</p>'
   +'<fieldset><legend class="rs-sr">Waar werken jullie aan?</legend>'+V.map(x=>keus('f',x[0],x[1],W.f===x[0])).join('')+'<input name="eigen" maxlength="90" autocomplete="off" aria-label="Of typ zelf waar jullie aan werken" placeholder="Of typ het zelf" value="'+esc(W.eigen||'')+'"></fieldset>'
   +'<div class="rs-wk2"'+(kies?'':' hidden')+'><h3>Nog een berichtje erbij?</h3><fieldset><legend class="rs-sr">Bericht</legend>'+BERICHT.map(x=>keus('b',x,'',W.b===x)).join('')+keus('b','','',!W.b)+'</fieldset>'
-  +'<div class="rs-act"><button type="submit" class="rs-vol">Zet bij het team</button>'+(it?'<button type="button" class="rs-2" data-r="wkdicht">Niet aanpassen</button>':'')+'</div><p class="rs-mut">Het staat vast bovenaan het prikbord. Wie Teamberichten aan heeft, krijgt een melding.</p></div></form>';
+  +'<div class="rs-act"><button type="submit" class="rs-vol">Zet bij het team</button>'+(it?'<button type="button" class="rs-2" data-r="wkdicht">Niet aanpassen</button>':'')+'</div><p class="rs-mut">Het staat vast bovenaan het prikbord.'+(CLUB.vapid?' Wie Teamberichten aan heeft, krijgt een melding.':'')+'</p></div></form>';
 }
 // nieuw: het bericht van vorige week blijft staan maar is niet meer vastgepind. Aanpassen houdt hetzelfde id, dus geen tweede melding.
 const weekZet=(team,x)=>prikZet(team,L=>{const w=weekVan(team),o=L.find(y=>y.w===w);
@@ -207,12 +207,12 @@ function prikHtml(team,trainer){
  if(!trainer)return L.length?'<div class="rs-k">'+kop+L.slice(0,4).map(it).join('')+'</div>':'';
  let h='<div class="rs-k">'+kop+(L.length?L.slice(0,6).map(it).join(''):'<p class="rs-mut">Nog geen berichten. Wat je hier plaatst, zien je spelers'+(jeugd(team)?' en hun ouders':'')+' bij Mijn.</p>');
  h+='<form class="rs-prikf" data-r="prikf" novalidate><input name="x" maxlength="280" placeholder="Kort bericht voor spelers'+(jeugd(team)?' en ouders':'')+'" aria-label="Bericht voor het prikbord" autocomplete="off"><button type="submit">Plaats</button>'
-  +'<label class="rs-sw"><input type="checkbox" name="m" checked><span aria-hidden="true"></span> Pushmelding sturen</label></form>';
+  +(CLUB.vapid?'<label class="rs-sw"><input type="checkbox" name="m" checked><span aria-hidden="true"></span> Pushmelding sturen</label>':'')+'</form>';
  if(prikFout)h+='<p class="rs-mut rs-rood">'+esc(prikFout)+'</p>';
  return h+'</div>';
 }
 let prikFout='',zeker=null;
-const jeugd=team=>!!(SV()&&SV().jeugd(team));
+const jeugd=team=>!!(SV()&&SV().jeugd(team)),mailKan=team=>!!CLUB.mail&&jeugd(team);
 
 // ---------- training gaat niet door (december 2026) ----------
 // Een vervallen training is een prikbordbericht met v = ev: zo ziet het hele team het, gaat de gewone prikbordmelding uit en is er geen
@@ -246,7 +246,7 @@ async function tochDoor(team,ev){
   const d=evDatum(ev),komt=d&&d>Date.now();
   await prikZet(team,L=>{const r=L.filter(x=>x.v!==ev);return komt?[{i:Date.now().toString(36)+Math.random().toString(36).slice(2,5),x:'Training '+lang(d)+' gaat toch door.',d:voornaam().slice(0,40)||'Trainer',t:Date.now(),p:0,m:1}].concat(r):r;});
   let t=komt?'De training gaat weer door':'Bericht weggehaald';
-  if(komt&&jeugd(team))try{const r=await mailOuders(team,ev,true);if(r.aantal)t+='; '+gemaild(r);}catch(x){vvFout='De training gaat weer door, maar de mail daarover aan de ouders is niet verstuurd. Laat het ze zelf weten.';}
+  if(komt&&mailKan(team))try{const r=await mailOuders(team,ev,true);if(r.aantal)t+='; '+gemaild(r);}catch(x){vvFout='De training gaat weer door, maar de mail daarover aan de ouders is niet verstuurd. Laat het ze zelf weten.';}
   melding(t);
  }catch(x){vvFout='Opslaan lukte niet, probeer het opnieuw.';}
  vvBezig='';ververs();
@@ -255,7 +255,7 @@ async function tochDoor(team,ev){
 function vervallenHtml(team,E,trainer){
  const W=E.filter(x=>x.weg);
  let h=W.map(e=>'<div class="rs-k rs-weg"><div class="rs-kop"><div><div class="rs-eb">Training '+esc(team)+'</div><h3 class="rs-groot">'+esc(dagTekst(e.wanneer))+' '+esc(hhmm(e.wanneer))+'</h3>'+(e.weg.r?'<p class="rs-mut">'+esc(redenTekst(e.weg.r))+'</p>':'')+'</div><span class="rs-bad rs-ro">Gaat niet door</span></div>'
-  +(trainer?(e.weg.g>0?'<p class="rs-mut">'+e.weg.g+(e.weg.g===1?' ouder is':' ouders zijn')+' gemaild.</p>':'')+'<div class="rs-act">'+(jeugd(team)&&e.weg.g==null?'<button type="button" data-r="vvmail" data-ev="'+esc(e.ev)+'"'+(vvBezig?' disabled':'')+'>Mail de ouders</button>':'')
+  +(trainer?(e.weg.g>0?'<p class="rs-mut">'+e.weg.g+(e.weg.g===1?' ouder is':' ouders zijn')+' gemaild.</p>':'')+'<div class="rs-act">'+(mailKan(team)&&e.weg.g==null?'<button type="button" data-r="vvmail" data-ev="'+esc(e.ev)+'"'+(vvBezig?' disabled':'')+'>Mail de ouders</button>':'')
    +'<button type="button" class="rs-2" data-r="vvtoch" data-ev="'+esc(e.ev)+'"'+(vvBezig?' disabled':'')+'>'+(zeker==='vv'+e.ev?'Zeker weten?':'Gaat toch door')+'</button></div>':'')+'</div>').join('');
  if(trainer&&vvFout)h+='<p class="rs-mut rs-rood" role="alert">'+esc(vvFout)+'</p>';
  return h;
@@ -265,8 +265,8 @@ function vervalForm(team,E){
  if(vvOpen!==team)return '<div class="rs-act"><button type="button" class="rs-2" data-r="vvopen">Training gaat niet door&hellip;</button></div>';
  return '<form class="rs-focf rs-vvf" data-r="vvf" novalidate><label>Welke training gaat niet door?<select name="e">'+T.map(x=>'<option value="'+esc(x.ev)+'">'+esc(hoofd(lang(x.wanneer)))+'</option>').join('')+'</select></label>'
   +'<label>Reden<select name="r">'+VERVALT.map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('')+'</select></label>'
-  +(jeugd(team)?'<label class="rs-sw"><input type="checkbox" name="m" checked> Ouders ook een mail sturen</label>':'')
-  +'<p class="rs-mut">Het komt op het prikbord. Wie Teamberichten aan heeft staan, krijgt een melding.'+(jeugd(team)?' De mail gaat naar ouders met toegang tot dit team.':'')+'</p>'
+  +(mailKan(team)?'<label class="rs-sw"><input type="checkbox" name="m" checked> Ouders ook een mail sturen</label>':'')
+  +'<p class="rs-mut">Het komt op het prikbord.'+(CLUB.vapid?' Wie Teamberichten aan heeft staan, krijgt een melding.':'')+(mailKan(team)?' De mail gaat naar ouders met toegang tot dit team.':'')+'</p>'
   +'<div class="rs-act" style="margin:0"><button type="submit"'+(vvBezig?' disabled':'')+'>'+(vvBezig?'Bezig&hellip;':'Training laten vervallen')+'</button><button type="button" class="rs-2" data-r="vvdicht">Annuleren</button></div></form>';
 }
 

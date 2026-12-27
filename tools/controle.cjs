@@ -1,7 +1,7 @@
 // tools/controle.cjs – controle van de proefversie. Gebruik: node tools/controle.cjs [map voor schermafdrukken]
 // 1. elk script is geldig en elk bestand uit index.html bestaat; 2. nergens staat iets van de club waar de app vandaan komt, geen
-// sleutels en geen e-mailadressen; 3. alle schermen openen op telefoon en computer zonder fouten, zonder verkeer naar een database
-// en met alle opslag onder ksd:. De Nevobo wordt nagebootst: de controle hangt dus niet af van internet.
+// sleutels (behalve de openbare van het eigen Firebase-project in club-config.js) en geen e-mailadressen; 3. alle schermen openen op
+// telefoon en computer zonder fouten, zonder verkeer naar een andere database dan die van Keistad en met alle opslag onder ksd:. De Nevobo wordt nagebootst: de controle hangt dus niet af van internet.
 const fs=require('fs'),path=require('path'),http=require('http'),{execFileSync}=require('child_process');
 const R=path.join(__dirname,'..'),UIT=process.argv[2],fout=[];const mis=t=>{fout.push(t);console.log('FOUT  '+t);},goed=t=>console.log('goed  '+t);
 const files=[];(function loop(d){for(const f of fs.readdirSync(d,{withFileTypes:true})){if(['.git','node_modules'].includes(f.name))continue;const p=path.join(d,f.name);f.isDirectory()?loop(p):files.push(path.relative(R,p));}})(R);
@@ -13,7 +13,9 @@ nodig.filter(f=>!/^\/\//.test(f)&&!fs.existsSync(path.join(R,f))).forEach(f=>mis
 /name="robots" content="noindex/.test(html)&&/class="proef/.test(html)?goed('noindex en proefbalk staan in index.html'):mis('noindex of proefbalk ontbreekt');
 // 2 (de verboden woorden staan hier in stukjes, anders vindt de controle zichzelf)
 const ver=new RegExp(['wouden'+'berg','CKL8'+'Z3K','de '+'camp\\b','AIza'+'[\\w-]{20}','workers\\.'+'dev','hearth'+'bot',"web3forms\\.com.{0,400}access_key:'[0-9a-f]{8}"].join('|'),'i'),mail=/[\w.+-]+@(gmail|msn|hotmail|outlook|live|ziggo|kpn)[\w.-]*\.\w+/i;
-for(const f of files.filter(f=>!/\.(png|webp|jpg)$/.test(f))){const t=fs.readFileSync(path.join(R,f),'utf8').split('\n');t.forEach((r,i)=>{const m=ver.exec(r)||mail.exec(r);if(m)mis(f+':'+(i+1)+' bevat "'+m[0]+'"');});}
+const CONF=fs.readFileSync(path.join(R,'club-config.js'),'utf8'),EIGEN=(/apiKey:'([^']*)'/.exec(CONF)||['',''])[1],PROJ=(/projectId:'([^']*)'/.exec(CONF)||['',''])[1];
+if(PROJ&&PROJ!=='keistad-volleybalapp')mis('club-config.js wijst naar een ander Firebase-project: '+PROJ);
+for(const f of files.filter(f=>!/\.(png|webp|jpg)$/.test(f))){let t=fs.readFileSync(path.join(R,f),'utf8');if(f==='club-config.js'&&EIGEN)t=t.replace(EIGEN,'');t=t.split('\n');t.forEach((r,i)=>{const m=ver.exec(r)||mail.exec(r);if(m)mis(f+':'+(i+1)+' bevat "'+m[0]+'"');});}
 goed('bestanden doorzocht: '+files.length);
 // 3
 const TYPE={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',png:'image/png',json:'application/json',webmanifest:'application/manifest+json'};
@@ -27,10 +29,11 @@ const UITS=rss(item('AVV Keistad DS 1 - Testclub DS 3, Uitslag: 3-1','Setstanden
  await new Promise(r=>srv.listen(0,r));const url='http://127.0.0.1:'+srv.address().port+'/';
  const {chromium}=require('playwright'),b=await chromium.launch();
  for(const [naam,vp] of [['telefoon',{width:390,height:844}],['computer',{width:1440,height:900}]]){
-  const c=await b.newContext({viewport:vp,serviceWorkers:'block',deviceScaleFactor:UIT?2:1,hasTouch:naam==='telefoon',isMobile:naam==='telefoon'}),p=await c.newPage(),err=[],verkeer=new Set();
+  const c=await b.newContext({viewport:vp,serviceWorkers:'block',deviceScaleFactor:UIT?2:1,hasTouch:naam==='telefoon',isMobile:naam==='telefoon'}),p=await c.newPage(),err=[],verkeer=new Set(),vreemd=new Set();
   p.on('response',r=>{if(r.url().startsWith(url)&&r.status()>=400)mis(naam+': bestand ontbreekt '+r.url().slice(url.length));});
   p.on('pageerror',e=>err.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load|net::/.test(m.text()))err.push(m.text());});
   await p.route(u=>!u.href.startsWith(url),r=>{const u=r.request().url();verkeer.add(new URL(u).hostname);
+   if(/firestore|identitytoolkit|securetoken|firebaseapp|firebaseinstall|firebaseappcheck|workers|web3forms/.test(u)&&!(EIGEN&&(u.includes('key='+EIGEN)||u.includes('/'+PROJ+'.firebaseapp.com')||u.includes('/projects/'+PROJ+'/'))))vreemd.add(u.slice(0,120));
    if(/programma\.rss/.test(u))return r.fulfill({body:PROG,contentType:'text/xml',headers:{'access-control-allow-origin':'*'}});
    if(/resultaten\.rss/.test(u))return r.fulfill({body:UITS,contentType:'text/xml',headers:{'access-control-allow-origin':'*'}});
    if(/api\.nevobo\.nl/.test(u))return r.fulfill({json:{'hydra:member':[]},headers:{'access-control-allow-origin':'*'}});return r.abort();});
@@ -46,9 +49,9 @@ const UITS=rss(item('AVV Keistad DS 1 - Testclub DS 3, Uitslag: 3-1','Setstanden
   await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());vvwSpel.naar();});await p.click('[data-spel=start]');await p.waitForTimeout(500);
   await p.evaluate(()=>vvwSpel.staat())?goed(naam+': Net-duik start'):mis(naam+': Net-duik start niet');if(UIT)await p.screenshot({path:path.join(UIT,naam+'-netduik.png')});
   await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='#beheer';});await p.waitForTimeout(800);
-  await p.evaluate(()=>/Beheer werkt zodra/.test(document.body.innerText))?goed(naam+': #beheer legt uit dat er nog geen database is'):mis(naam+': #beheer toont geen uitleg');
+  await p.evaluate(()=>CLUB.online?!!document.querySelector('dialog[open] #sg_ww'):/Beheer werkt zodra/.test(document.body.innerText))?goed(naam+': #beheer vraagt om in te loggen'):mis(naam+': #beheer toont geen inlogscherm');
   const L=await p.evaluate(()=>Object.keys(localStorage).concat(Object.keys(sessionStorage)).filter(k=>!k.startsWith('ksd:')));L.length?mis(naam+': opslag buiten ksd: '+L):goed(naam+': alle opslag staat onder ksd:');
-  const fb=[...verkeer].filter(h=>/firestore|identitytoolkit|securetoken|firebase|workers|web3forms/.test(h));fb.length?mis(naam+': verkeer naar '+fb):goed(naam+': geen database, verkeer: '+[...verkeer].join(', '));
+  vreemd.size?mis(naam+': verkeer naar een andere database: '+[...vreemd]):goed(naam+': alleen de eigen database, verkeer: '+[...verkeer].join(', '));
   err.length?[...new Set(err)].slice(0,8).forEach(e=>mis(naam+': '+e.slice(0,300))):goed(naam+': geen fouten op 15 schermen');await c.close();
  }
  await b.close();srv.close();console.log(fout.length?fout.length+' fouten':'Alles goed');process.exit(fout.length?1:0);
