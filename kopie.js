@@ -5,7 +5,7 @@
 // - De datum van de laatste kopie staat op dit toestel (vvw.kopie). Bewust geen herinnering (de beheerder, 28-12-2026).
 // - Bestand: {app, soort:'kopie', tijd, aantal, verzamelingen:{naam:[{id, velden}]}}; velden zijn de ruwe Firestore-velden, zodat ze
 //   precies zo terug te zetten zijn.
-// - Automatisch: elke nacht naar Google Drive met een Google Apps Script, zie tools/back-up in de repo van Woudenberg. Zelfde LIJST.
+// - Automatisch: elke nacht naar Google Drive met een Google Apps Script in het account van de beheerder. Zelfde LIJST.
 (function(){
 'use strict';
 const LSK='vvw.kopie';
