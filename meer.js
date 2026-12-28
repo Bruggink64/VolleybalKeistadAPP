@@ -221,7 +221,8 @@ const PRIV=[
  ['Hoe lang?',
   '<ul><li>Je account: zolang je de app gebruikt. Stop je, dan halen we het op verzoek weg.</li>'
   +'<li>Spelervolgkaarten: dit seizoen en het vorige seizoen.</li>'
-  +'<li>Logboek van het beheer en de tellingen: een jaar. Foutmeldingen: tot 90 dagen nadat de fout voor het laatst voorkwam.</li></ul>'],
+  +'<li>Logboek van het beheer en de tellingen: een jaar. Foutmeldingen: tot 90 dagen nadat de fout voor het laatst voorkwam.</li>'
+  +'<li>Elke nacht maken we een reservekopie in de afgeschermde Google Drive van een beheerder, voor als er iets misgaat. Zo\'n kopie gaat na 30 dagen weg. Wat jij laat weghalen, kan er dus nog 30 dagen in staan. Trainingen en spelervolgkaarten zitten er niet in als een trainer ze alleen voor zichzelf bewaart.</li></ul>'],
  ['Inzien of verwijderen',
   '<p>Wil je weten wat er over jou of je kind bewaard is, of wil je iets laten weghalen? Vraag het aan de trainer (voor teamgegevens) of aan de beheerders, via Suggestie insturen.</p>'],
  ['Cookies',
@@ -232,7 +233,7 @@ function privTeken(){
   +'<section class="nl-mkaart"><h2>Privacyverklaring</h2><p class="nl-plead">Zo gaat de app van AVV Keistad met je gegevens om.</p>'
   +PRIV.map(([k,t])=>'<h3>'+k+'</h3>'+t).join('')
   +(CLUB.online?'<div class="nl-pknop">'+knop('idee2','Vraag of verzoek insturen',true)+'</div>':'')
-  +'<p class="nl-pdat">Bijgewerkt op 27 december 2026.</p></section></div>';
+  +'<p class="nl-pdat">Bijgewerkt op 28 december 2026.</p></section></div>';
 }
 window.privacyView=on=>{if(on)privTeken();};
 // link naar de privacyverklaring, Meer of Clubhistorie: #privacy, #meer, #historie
