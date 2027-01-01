@@ -113,6 +113,17 @@ function spelersVan(t,namen){
  const L=SV()&&SV().lijst(t.team);if(L)L.l.filter(a=>a.status==='ok'&&a.rol!=='ouder').forEach(a=>voeg(a.naam,a.uid));
  return [...m.values()].sort((a,b)=>a.naam.localeCompare(b.naam,'nl'));
 }
+// staat een speler er twee keer in? De trainer typte "Iris" en haar account heet "Irisvanewijk" (uit het e-mailadres).
+// Alleen een vraag aan de trainer, nooit vanzelf: Anne en Annelies kunnen twee spelers zijn. Geeft {a: aanmelding, n: naam in de lijst} of null
+const NZK='vvw.nietzelfde',nzKey=x=>x.a.id+'|'+x.n.toLowerCase();
+function dubbel(t,namen){
+ const L=SV()&&SV().lijst(t.team);if(!L)return null;
+ const A=L.l.filter(a=>a.status==='ok'&&a.rol!=='ouder'&&a.naam),heeft=new Set(A.map(a=>a.naam.trim().toLowerCase())),nee=get(NZK,[]);
+ const N=(namen||[]).concat(Array.isArray(t.spelers)?t.spelers:[]).map(n=>String(n||'').trim()).filter(n=>n.length>2&&!n.includes('|')&&!heeft.has(n.toLowerCase())).sort((x,y)=>y.length-x.length);
+ for(const a of A){const n=N.find(n=>a.naam.trim().toLowerCase().startsWith(n.toLowerCase())&&!nee.includes(nzKey({a,n})));if(n)return {a,n};}
+ return null;
+}
+const dubbelHtml=(t,namen)=>{const x=dubbel(t,namen);return x?'<p style="margin:12px 0 0">Is <b>'+esc(x.a.naam)+'</b> dezelfde speler als <b>'+esc(x.n)+'</b>?</p><div class="rs-act" style="margin-top:8px"><button type="button" data-r="dubja">Ja, voeg samen</button><button type="button" class="rs-2" data-r="dubnee">Nee</button></div>':'';};
 function statusVan(L,ev,p){
  if(!L)return null;const k=p.naam.toLowerCase();
  return L.l.find(a=>a.ev===ev&&p.uid&&a.uid===p.uid)||L.l.find(a=>a.ev===ev&&(a.uid===slug(p.naam)||String(a.naam).toLowerCase()===k))||null;
@@ -385,7 +396,7 @@ function trainerHtml(t,namen){
   if(!L)h+='<p class="rs-mut">Laden&hellip;</p>';
   else if(!P.length)h+='<p class="rs-mut">Nog geen spelers. Zet je spelers bij Kaarten of laat ze zich aanmelden.</p>';
   else h+='<div class="rs-chips">'+P.map((p,i)=>{const a=statusVan(L,e.ev,p),c=a?(a.st==='ja'?'g':'r'):'o';
-   return '<button type="button" class="rs-chip" data-r="aanw" data-i="'+i+'" data-ev="'+esc(e.ev)+'" title="'+(a?(a.st==='ja'?'Aanwezig':'Afwezig'+(a.reden?' ('+esc(a.reden)+')':'')):'Onbekend')+'"><i class="'+c+'"></i>'+esc(p.naam)+(a&&a.reden?' <small>'+esc(a.reden)+'</small>':'')+'</button>';}).join('')+'</div>';
+   return '<button type="button" class="rs-chip" data-r="aanw" data-i="'+i+'" data-ev="'+esc(e.ev)+'" title="'+(a?(a.st==='ja'?'Aanwezig':'Afwezig'+(a.reden?' ('+esc(a.reden)+')':'')):'Onbekend')+'"><i class="'+c+'"></i>'+esc(p.naam)+(a&&a.reden?' <small>'+esc(a.reden)+'</small>':'')+'</button>';}).join('')+'</div>'+dubbelHtml(t,namen);
   if(L&&L.fout==='net')h+='<p class="rs-mut">Laden lukte niet (geen internet?).</p>';
   // focuspunt per speler (alleen spelers met de app: alleen die speler ziet het)
   const FL=focusTeam(team),AP=P.filter(p=>p.uid);
@@ -570,6 +581,8 @@ function koppel(v,ctx){
    if(window.VVW&&VVW.naView)VVW.naView('sen',zet).catch(()=>{});else if(typeof setView==='function'){setView('sen');zet();}}
   scrollTo(0,0);});
  on('wed',b=>{const n=b.dataset.t||(t&&t.team),e=n&&komend(n,21).find(x=>x.soort==='w'&&(!b.dataset.ev||x.ev===b.dataset.ev));if(e&&window.VVW_WED)VVW_WED.open(e.w);});
+ on('dubja',()=>{const x=t&&dubbel(t,ctx.namen);if(x)doe(async()=>{await SV().zetNaamVan(x.a,x.n);if(ctx.naamNieuw)ctx.naamNieuw();},x.n+' staat er nu één keer in','[data-r="dubja"]');});
+ on('dubnee',()=>{const x=t&&dubbel(t,ctx.namen);if(x){put(NZK,get(NZK,[]).concat(nzKey(x)).slice(-60));ververs();}});
  on('aanw',b=>{const p=P[+b.dataset.i];if(!p||!t)return;const L=aanwTeam(t.team),a=statusVan(L,b.dataset.ev,p),nxt=!a?'ja':a.st==='ja'?'nee':'';
   const uid=a?a.uid:(p.uid||slug(p.naam));
   doe(async()=>{if(a&&a.uid!==uid)await zetAanw(t.team,b.dataset.ev,a.uid,p.naam,'');await zetAanw(t.team,b.dataset.ev,uid,p.naam,nxt,'');});});
