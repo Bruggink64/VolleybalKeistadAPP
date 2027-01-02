@@ -94,7 +94,10 @@ function card(dr){
   tl.appendChild(menu);
   if(pin){const kz=qa('button',list).find(b=>/pick\(/i.test(on(b)));if(kz)kz.after(pin);}
   // open menu: kaart en blok een klasse geven, zodat het menu bovenop de volgende oefening ligt (ook in browsers zonder :has)
-  menu.addEventListener('toggle',()=>{dr.classList.toggle('owopen',menu.open);const bl=dr.closest('.blk');if(bl)bl.classList.toggle('owopen',!!q('.owmenu[open]',bl));});
+  menu.addEventListener('toggle',()=>{dr.classList.toggle('owopen',menu.open);const bl=dr.closest('.blk');if(bl)bl.classList.toggle('owopen',!!q('.owmenu[open]',bl));
+   // valt het menu links of rechts buiten het scherm, schuif het dan net genoeg terug
+   list.style.marginRight='';if(menu.open){const r=list.getBoundingClientRect(),b=document.documentElement.clientWidth;
+    if(r.left<12)list.style.marginRight=(r.left-12)+'px';else if(r.right>b)list.style.marginRight=(r.right-b+12)+'px';}});
  }
  if(!q(':scope>.owexp',dr)){const e=document.createElement('button');e.type='button';e.className='owexp noprint';e.innerHTML='<span></span>'+ic(I.down);
   e.onclick=ev=>{ev.stopPropagation();if(wide()){select(dr);return;}const o=!dr.classList.contains('open');OPEN.set(keyOf(dr),o);setOpen(dr,o);};dr.appendChild(e);}
